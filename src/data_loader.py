@@ -1,0 +1,136 @@
+"""Dataset loading, constants, filtering helpers, and Haversine geometry."""
+
+from __future__ import annotations
+
+import json
+import math
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = REPO_ROOT / "data"
+
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+MONTH_FULL_NAMES = {
+    "Jan": "January", "Feb": "February", "Mar": "March", "Apr": "April",
+    "May": "May", "Jun": "June", "Jul": "July", "Aug": "August",
+    "Sep": "September", "Oct": "October", "Nov": "November", "Dec": "December",
+}
+
+DESTINATION_CATEGORIES = [
+    "nature",
+    "beaches",
+    "mountains",
+    "deserts",
+    "wildlife",
+    "heritage and monuments",
+    "religious",
+    "adventure",
+    "offbeat",
+    "festivals",
+]
+
+OSM_VENUE_CATEGORIES = ["restaurants", "hotels", "pubs", "clubs"]
+ALL_CATEGORIES = DESTINATION_CATEGORIES + OSM_VENUE_CATEGORIES
+
+AGE_GROUP_COLS: dict[str, str] = {
+    "18-25": "age_18_25",
+    "26-35": "age_26_35",
+    "36-50": "age_36_50",
+    "51+": "age_51_plus",
+    "Families": "age_families",
+}
+AGE_GROUP_LABELS = list(AGE_GROUP_COLS.keys())
+
+CROWD_LEVELS = ["Low", "Moderate", "High", "Very High"]
+
+FOOTFALL_LEVEL_DESC = {
+    1: "Very Quiet (1/5)",
+    2: "Low Crowd (2/5)",
+    3: "Moderate (3/5)",
+    4: "Busy (4/5)",
+    5: "Peak Congestion (5/5)",
+}
+
+
+def get_monthly_footfall_col(month: str) -> str:
+    """Return DataFrame column name for a 3-letter month abbreviation."""
+    m = month[:3].capitalize()
+    if m not in MONTHS:
+        raise ValueError(f"Invalid month '{month}'. Expected one of {MONTHS}.")
+    return f"footfall_{m.lower()}"
+
+
+def footfall_to_crowd_label(level: int | float) -> str:
+    lv = int(round(level))
+    if lv <= 1:
+        return "Low"
+    if lv == 2:
+        return "Moderate"
+    if lv <= 4:
+        return "High"
+    return "Very High"
+
+
+def parse_pipe_list(raw: Any) -> list[str]:
+    if raw is None or (isinstance(raw, float) and math.isnan(raw)):
+        return []
+    return [tok.strip() for tok in str(raw).split("|") if tok.strip()]
+
+
+def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Great-circle distance between two WGS84 coordinates in kilometres."""
+    r = 6371.0088
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    dphi = math.radians(lat2 - lat1)
+    dlmb = math.radians(lon2 - lon1)
+    a = math.sin(dphi / 2.0) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlmb / 2.0) ** 2
+    return 2.0 * r * math.asin(min(1.0, math.sqrt(a)))
+
+
+@lru_cache(maxsize=2)
+def _read_csv_cached(path_str: str, mtime: float) -> pd.DataFrame:
+    return pd.read_csv(path_str)
+
+
+def _load_csv(filename: str) -> pd.DataFrame:
+    p = DATA_DIR / filename
+    if not p.exists():
+        raise FileNotFoundError(f"Missing data file: {p}")
+    return _read_csv_cached(str(p.resolve()), p.stat().st_mtime).copy()
+
+
+def load_destinations() -> pd.DataFrame:
+    df = _load_csv("destinations.csv")
+    df["annual_visitors_official"] = pd.to_numeric(df["annual_visitors_official"], errors="coerce")
+    return df
+
+
+def load_osm_pois() -> pd.DataFrame:
+    return _load_csv("osm_pois.csv")
+
+
+def load_official_state_tourism() -> pd.DataFrame:
+    return _load_csv("official_state_tourism_2025.csv")
+
+
+def load_official_asi_monuments() -> pd.DataFrame:
+    return _load_csv("official_asi_monuments.csv")
+
+
+def load_official_age_baseline() -> pd.DataFrame:
+    return _load_csv("official_age_baseline.csv")
+
+
+def load_official_monthly_seasonality() -> pd.DataFrame:
+    return _load_csv("official_monthly_seasonality.csv")
+
+
+def load_provenance_manifest() -> dict[str, Any]:
+    p = DATA_DIR / "provenance_manifest.json"
+    if not p.exists():
+        return {}
+    return json.loads(p.read_text(encoding="utf-8"))
