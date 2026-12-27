@@ -1,0 +1,146 @@
+sno,monument_name,asi_circle,state,domestic_2023_24,foreign_2023_24,domestic_2024_25,foreign_2024_25,total_2024_25,fiscal_year,source,status
+1,Taj Mahal,Agra,Uttar Pradesh,6098876,681339,6264225,645624,6909849,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+2,Agra Fort,Agra,Uttar Pradesh,1410397,218144,1545550,224924,1770474,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+3,Fatehpur Sikri,Agra,Uttar Pradesh,315212,93963,443158,97441,540599,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+4,"Akbar's Tomb, Sikandra",Agra,Uttar Pradesh,199310,15914,218139,16368,234507,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+5,"Mariam's Tomb, Sikandra",Agra,Uttar Pradesh,18201,162,18159,203,18362,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+6,Itimad-ud-Daulah Tomb,Agra,Uttar Pradesh,186037,84326,185282,90367,275649,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+7,Ram Bagh,Agra,Uttar Pradesh,56792,2073,45707,546,46253,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+8,Mehtab Bagh,Agra,Uttar Pradesh,116458,24584,129153,27516,156669,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+9,Agra Mausoleum (Taj Complex / Fatehpur area),Agra,Uttar Pradesh,709754,4142,578712,8218,586930,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+10,Site of Sahet Mahet (Shravasti),Lucknow,Uttar Pradesh,108968,71120,105345,73312,178657,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+11,"Residency Buildings, Lucknow",Lucknow,Uttar Pradesh,169387,3571,156542,4220,160762,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+12,Piprahwa & Ganwaria,Lucknow,Uttar Pradesh,46824,18061,38375,19317,57692,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+13,"Gupta & Varaha Temple, Deogarh",Jhansi,Uttar Pradesh,1844,18,2238,20,2258,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+14,Kalinjar Fort,Jhansi,Uttar Pradesh,116701,192,128447,387,128834,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+15,"Rani Lakshmi Bai Mahal, Jhansi",Jhansi,Uttar Pradesh,23082,43,26359,43,26402,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+16,Jhansi Fort (Rani Jhansi Fort),Jhansi,Uttar Pradesh,470724,611,521136,625,521761,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+17,"Lord Cornwallis Tomb, Ghazipur",Sarnath,Uttar Pradesh,15008,125,25710,113,25823,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+18,"Old Fort (Shahi Qila), Jaunpur",Sarnath,Uttar Pradesh,181562,272,150737,115,150852,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+19,"Observatory of Man Singh, Varanasi",Sarnath,Uttar Pradesh,135280,1179,85382,913,86295,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+20,"Excavated Remains, Sarnath",Sarnath,Uttar Pradesh,776827,76785,744213,59086,803299,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+21,Tomb of Lal Khan,Sarnath,Uttar Pradesh,4480,20,5907,50,5957,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+22,Ancient Buddhist Site,Sarnath,Uttar Pradesh,47495,5816,36423,5351,41774,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+23,Bekal Fort,Thrissur,Kerala,366905,534,374766,516,375282,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+24,"Mattancherry Palace Museum, Kochi",Thrissur,Kerala,0,0,0,0,0,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+25,Palakkad Fort,Thrissur,Kerala,295091,410,265090,434,265524,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+26,"Fort St. Angelo, Kannur",Thrissur,Kerala,240382,818,242895,1074,243969,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+27,"Group of Monuments, Mahabalipuram (Shore Temple)",Chennai,Tamil Nadu,1212022,44943,967048,41416,1008464,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+28,Gingee Fort,Chennai,Tamil Nadu,169718,1745,149329,1411,150740,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+29,"Tiger-headed Rock Cut Caves, Saluvankuppam",Chennai,Tamil Nadu,49903,1109,42684,1324,44008,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+30,"Fort, St. George",Chennai,Tamil Nadu,24254,5474,24664,7313,31977,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+31,"Fort on Rock, Dindigul",Thiruchirapalli,Tamil Nadu,31763,77,36711,241,36952,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+32,Moovarkoil Kodambalur,Thiruchirapalli,Tamil Nadu,2277,5,2517,14,2531,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+33,"Rock Cut Jain Temple, Sittanavasal",Thiruchirapalli,Tamil Nadu,54583,230,44538,173,44711,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+34,Tirumalai Nayak's Palace,Thiruchirapalli,Tamil Nadu,911,3,927,0,927,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+35,"Natural Cavern with Inscriptions, Eladipattam",Thiruchirapalli,Tamil Nadu,20314,28,16744,43,16787,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+36,"Fort Museum, Chennai / Vellore",Thiruchirapalli,Tamil Nadu,93109,694,90100,990,91090,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+37,Fort Vattakottai,Thiruchirapalli,Tamil Nadu,114090,242,99669,366,100035,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+38,"Buddhist Caves Bagh, Mandu",Bhopal,Madhya Pradesh,25369,26,25091,59,25150,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+39,The Palace in the Fort Burhanpur,Bhopal,Madhya Pradesh,32577,280,33258,410,33668,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+40,Hoshang Shah’s Tomb,Bhopal,Madhya Pradesh,96548,1176,80429,1274,81703,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+41,"Group of Monuments, Mandu",Bhopal,Madhya Pradesh,390713,1609,372116,1740,373856,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+42,Roopmati’s Pavilion,Bhopal,Madhya Pradesh,327738,1031,276403,1037,277440,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+43,Buddhist Monuments at Sanchi,Bhopal,Madhya Pradesh,300068,11692,296042,19490,315532,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+44,Gwalior Fort,Bhopal,Madhya Pradesh,310867,7933,318649,9660,328309,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+45,"Buddhist Cave No.01 to 51, Dhamnar, Tehsil Garoth",Bhopal,Madhya Pradesh,33069,72,34804,134,34938,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+46,"Badal Mahal Gateway, Chanderi",Bhopal,Madhya Pradesh,2887,9,14607,125,14732,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+47,Caves 1 to 2 Udaygiri Vidisha,Bhopal,Madhya Pradesh,65392,726,68753,878,69631,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+48,Bir Singh Palace Datia,Bhopal,Madhya Pradesh,43841,763,42443,943,43386,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+49,"Ancient site and Adamgarh Rock Shelter, Kalamdi Rasuliya and Kishanpur",Jabalpur,Madhya Pradesh,20248,0,21336,1,21337,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+50,"Western Group of Temples, Khajuraho",Jabalpur,Madhya Pradesh,436517,27082,523075,38478,561553,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+51,"Group of Temple, Paramesh var Shiv and Karan Temple, Amarkantak",Jabalpur,Madhya Pradesh,50251,145,49323,152,49475,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+52,"Durga Temple, Aihole",Dharwad,Karnataka,217316,3245,210076,3825,213901,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+53,"Jaina & Vaishnava Caves, Badami",Dharwad,Karnataka,476245,5083,438834,5708,444542,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+54,"Group of Monuments, Pattadakal",Dharwad,Karnataka,343720,3662,320326,4289,324615,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+55,"Gol Gumbaz, Vijayapura",Dharwad,Karnataka,1005925,1368,857297,1362,858659,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+56,"Ibrahim Rauza, Vijayapura",Dharwad,Karnataka,217136,1095,188375,1081,189456,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+57,"Temples & Sculpture shed, Lakkumdi",Dharwad,Karnataka,19913,118,20621,179,20800,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+58,"Group of Monuments, Hampi",Hampi,Karnataka,990195,21935,986249,22472,1008721,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+59,Bellary Fort,Hampi,Karnataka,38270,40,37401,53,37454,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+60,"Daria Daulat Bagh, Srirangapatna",Bangalore,Karnataka,547480,12621,500077,15159,515236,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+61,"Keshava Temple, Somanathapura",Bangalore,Karnataka,169182,8510,199083,10744,209827,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+62,"Tipu Sultan's Summer Palace, Bengaluru",Bangalore,Karnataka,260269,11770,216281,13692,229973,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+63,Chitradurga Fortress,Bangalore,Karnataka,446569,2568,381095,3078,384173,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+64,Cooch Behar Palace,Raiganj,West Bengal,685216,150,682443,261,682704,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+65,Hazarduari Palace,Raiganj,West Bengal,983025,1454,906992,1907,908899,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+66,Bishnupur Temples,Kolkata,West Bengal,196991,464,183156,507,183663,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+67,Matcalfe-Hall,Kolkata,West Bengal,22639,210,32280,225,32505,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+68,"Ashokan Rock Edict, Junagadh",Rajkot,Gujarat,26193,240,27611,297,27908,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+69,"Buddhisht Caves, Junagadh",Rajkot,Gujarat,18341,165,42610,242,42852,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+70,"Baba Pyara Caves, Junagadh & Khaprakodia Caves Junagadh",Rajkot,Gujarat,2895,11,3323,24,3347,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+71,Champaner,Vadodara,Gujarat,56675,1762,52017,1924,53941,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+72,"Sun Temple, Modhera",Vadodara,Gujarat,391694,3886,341424,4248,345672,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+73,"Rani Ki- Vav, Patan",Vadodara,Gujarat,365892,3636,367768,3977,371745,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+74,Adalaj (Rudabai) Stepwell,Vadodara,Gujarat,378847,8090,277021,7890,284911,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+75,"Sun Temple, Konark",Bhubaneswar,Odisha,3196903,5070,3571289,5059,3576348,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+76,Udaigiri & Khandagiri Caves,Bhubaneswar,Odisha,991292,2721,1240354,2241,1242595,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+77,Rajarani Temple,Bhubaneswar,Odisha,91333,1099,112959,1072,114031,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+78,"The Hill Containing Many Valuable Sculptures and Images, Ratnagiri",Bhubaneswar,Odisha,40823,554,147824,676,148500,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+79,"Ruins of Buddhist Temples and Images, Lalitgiri",Bhubaneswar,Odisha,41188,399,52329,454,52783,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+80,Ajanta Caves,Aurangabad,Maharashtra,452182,18829,442065,20855,462920,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+81,Ellora Caves,Aurangabad,Maharashtra,1740513,19643,1739873,20710,1760583,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+82,Bibi Ka Maqbara (Tomb of Rabia-ud-Daurani),Aurangabad,Maharashtra,1295076,9606,2004535,10612,2015147,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+83,Daulatabad Fort,Aurangabad,Maharashtra,547569,3809,545635,4032,549667,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+84,"Pandulena (Trirashmi) Caves, Nashik",Aurangabad,Maharashtra,146016,1048,277313,1222,278535,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+85,Aurangabad Caves,Aurangabad,Maharashtra,132518,1495,126327,1609,127936,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+86,Elephanta Caves,Mumbai,Maharashtra,476532,21584,476385,26119,502504,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+87,"Buddhist Caves, Kanheri",Mumbai,Maharashtra,380601,7571,385776,7685,393461,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+88,"Shaniwar Wada, Pune",Mumbai,Maharashtra,1260792,6542,1127815,6402,1134217,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+89,"Aga Khan Palace, Pune",Mumbai,Maharashtra,249513,3645,214392,3837,218229,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+90,"Cave, Temple and Inscriptions, Junnar",Mumbai,Maharashtra,479866,844,373182,401,373583,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+91,"Caves, Temples and inscriptions, Karla",Mumbai,Maharashtra,250417,1860,187184,1817,189001,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+92,"Cave, Temple & Inscriptions, Bhaja",Mumbai,Maharashtra,62666,413,55693,144,55837,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+93,Raigad Fort,Mumbai,Maharashtra,219556,101,340940,146,341086,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+94,"Kolaba Fort, Alibaug",Mumbai,Maharashtra,85088,156,94800,103,94903,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+95,"Old Fort, Sholapur",Mumbai,Maharashtra,42956,28,38296,27,38323,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+96,Murud-Janjira Fort,Mumbai,Maharashtra,291382,207,246804,695,247499,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+97,"Kondivite (Mahakali) Caves, Mumbai",Mumbai,Maharashtra,23859,659,25165,595,25760,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+98,Lohagad Fort,Mumbai,Maharashtra,136790,207,138327,323,138650,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+99,Gawilgarh Fort,Nagpur,Maharashtra,29842,27,21609,6,21615,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+100,Ancient Buddhist Site,Nagpur,Maharashtra,3901,128,3552,92,3644,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+101,Suraj Kund,Chandigarh,Haryana,11084,8,10732,29,10761,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+102,"Sheikh Chilli's Tomb, Thanesar",Chandigarh,Haryana,74729,346,81589,217,81806,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+103,Khan-I-Khana,Delhi,Delhi,4782,27,4511,45,4556,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+104,Sultan Garhi Tomb,Delhi,Delhi,132,6,674,9,683,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+105,Tughlaqabad Fort,Delhi,Delhi,32249,316,28176,243,28419,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+106,Red Fort,Delhi,Delhi,2794083,84177,2884399,79311,2963710,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+107,Humayun's Tomb,Delhi,Delhi,886740,116904,1005606,158043,1163649,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+108,Qutub Minar,Delhi,Delhi,3123643,220017,3204760,220044,3424804,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+109,Hauz Khas Complex,Delhi,Delhi,83857,1305,110405,1663,112068,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+110,Jantar Mantar,Delhi,Delhi,236412,3916,249987,4697,254684,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+111,Safdarjung Tomb,Delhi,Delhi,150012,9770,143474,8413,151887,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+112,Kotla Firoz Shah,Delhi,Delhi,125734,922,105840,893,106733,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+113,Purana Qila,Delhi,Delhi,261483,1727,192216,1600,193816,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+114,"Ahom Raja's Palace (Kareng Ghar), Garhgaon",Guwahati,Assam,107024,160,123656,175,123831,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+115,Talatal Ghar (Kareng Ghar of Ahom Kings),Guwahati,Assam,217013,788,197111,804,197915,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+116,"Rang Ghar Pavilion, Sivasagar",Guwahati,Assam,163162,680,172275,796,173071,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+117,Bishnudol Temple,Guwahati,Assam,6539,10,5777,24,5801,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+118,"Charaideo Maidams, Sivasagar",Guwahati,Assam,47987,86,76896,102,76998,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+119,Fort Aguada (Upper),Goa,Goa,1191829,10411,1358790,13025,1371815,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+120,Charminar,Hyderabad,Telangana,1290074,8040,1343503,9562,1353065,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+121,"Golkonda Fort, Hyderabad",Hyderabad,Telangana,1608085,15839,1563524,15958,1579482,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+122,Warangal Fort,Hyderabad,Telangana,108267,242,106447,280,106727,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+123,Bhangarh Fort,Jaipur,Rajasthan,265999,2575,234945,2085,237030,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+124,Baori at Abhaneri,Jaipur,Rajasthan,100468,96080,101710,116378,218088,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+125,Deeg Bhawan,Jaipur,Rajasthan,39755,245,37987,366,38353,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+126,Chittorgarh Fort,Jodhpur,Rajasthan,887218,13118,1057243,12930,1070173,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+127,Kumbhalgarh Fort,Jodhpur,Rajasthan,343183,7390,378780,9342,388122,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+128,Marble Pavillion and balustrade on the Ana Sagar Bund and ruins of the marble hammam behind the Ana Sagar Bund,Jodhpur,Rajasthan,547782,150,370056,152,370208,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+129,Leh Palace (Ancient Palace),Leh,Ladakh,87097,7924,86277,7660,93937,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+130,Remains of Patliputra Site of Mauryan Place Kumrahar,Patna,Bihar,125570,1322,129868,1766,131634,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+131,"Ancient site of Vaishali, Kolhua",Patna,Bihar,71084,25602,70289,28795,99084,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+132,"Excavated Site, Nalanda",Patna,Bihar,492386,65506,501000,88151,589151,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+133,Ancient Site of Vikramshila,Patna,Bihar,79240,588,97891,461,98352,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+134,"Sher Shah Suri Tomb, Sasaram",Patna,Bihar,302528,154,311750,231,311981,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+135,"Laxman Temple, Sirpur",Raipur,Chhattisgarh,85422,67,81085,34,81119,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+136,Kangra Fort,Shimla,Himachal Pradesh,137731,2478,127818,3067,130885,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+137,Masroor Rock-Cut Temples,Shimla,Himachal Pradesh,52434,2603,41624,1341,42965,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+138,"Palace complex at Ramnagar, Distt. Udhampur",Srinagar,Jammu & Kashmir,6737,0,5963,0,5963,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+139,"Avantiswami Temple, Avantipur",Srinagar,Jammu & Kashmir,43389,385,41685,276,41961,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+140,"Group of Temples, Kiramchi, District Udhampur",Srinagar,Jammu & Kashmir,16807,12,13842,15,13857,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+141,Amaravati Mahastupa,Amaravati,Andhra Pradesh,6181,106,7819,271,8090,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+142,Undavalli Caves,Amaravati,Andhra Pradesh,136853,411,146263,374,146637,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+143,Nagarjunakonda,Amaravati,Andhra Pradesh,46969,452,59130,696,59826,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+144,Chandragiri,Amaravati,Andhra Pradesh,123200,97,112435,96,112531,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official
+145,"Buddhist Remains, on hill top at Guntupalli W.G. District",Amaravati,Andhra Pradesh,16626,35,13754,47,13801,2024-25,"Archaeological Survey of India (via Ministry of Tourism Data Compendium 2025, Table 4.2.3)",official

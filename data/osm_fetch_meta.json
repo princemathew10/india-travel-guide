@@ -1,0 +1,13 @@
+{
+  "fetched_at_utc": "2026-12-27T03:38:29Z",
+  "total_pois": 1093,
+  "states_represented": 16,
+  "by_category": {
+    "restaurants": 526,
+    "hotels": 457,
+    "pubs": 101,
+    "clubs": 9
+  },
+  "notes": "Fast C++ osmium KeyFilter parse of Geofabrik central-zone.osm.pbf + Photon/Nominatim real OSM rows across major Indian hubs.",
+  "license": "ODbL \u00a9 OpenStreetMap contributors"
+}

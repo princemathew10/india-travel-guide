@@ -1,0 +1,177 @@
+# India Travel Guide — Editable Cost & Trip Planning Assumptions
+# All monetary amounts are in Indian Rupees (INR / ₹).
+# Editing values in this file updates both scripts/build_dataset.py (destination daily cost bands)
+# and the live Trip Planner cost breakdown without modifying Python code.
+
+currency: "INR"
+symbol: "₹"
+cost_status: "estimated"
+cost_methodology_note: >-
+  Daily cost ranges are modeled estimates calibrated to typical Indian domestic/international
+  travel tiers (2025-2026 market ranges) adjusted by city-tier and seasonal footfall multipliers.
+  Official Archaeological Survey of India (ASI) monument entry tickets are layered in where applicable.
+
+luxury_levels:
+  Budget:
+    description: "Hostels/guesthouses, local eateries, public transit/buses, self-guided sightseeing"
+    stay_per_room_night:
+      min: 800
+      max: 1800
+    food_per_person_day:
+      min: 400
+      max: 800
+    local_travel_per_day:
+      min: 300
+      max: 600
+    activities_per_person_day:
+      min: 200
+      max: 600
+    room_sharing_divisor: 2
+    local_cab_sharing_cap: 4
+
+  Mid-range:
+    description: "3-star hotels/boutique stays, casual dining, shared/app cabs, guided highlights"
+    stay_per_room_night:
+      min: 2500
+      max: 5500
+    food_per_person_day:
+      min: 1000
+      max: 1800
+    local_travel_per_day:
+      min: 900
+      max: 1800
+    activities_per_person_day:
+      min: 600
+      max: 1500
+    room_sharing_divisor: 2
+    local_cab_sharing_cap: 4
+
+  Premium:
+    description: "4-star/heritage hotels, curated restaurants, private AC car, guided tours & safaris"
+    stay_per_room_night:
+      min: 6500
+      max: 12000
+    food_per_person_day:
+      min: 2200
+      max: 4000
+    local_travel_per_day:
+      min: 2200
+      max: 4000
+    activities_per_person_day:
+      min: 1500
+      max: 3500
+    room_sharing_divisor: 2
+    local_cab_sharing_cap: 4
+
+  Luxury:
+    description: "5-star resorts/palace hotels, fine dining, chauffeur-driven SUV, private experiences"
+    stay_per_room_night:
+      min: 15000
+      max: 35000
+    food_per_person_day:
+      min: 4500
+      max: 9000
+    local_travel_per_day:
+      min: 4500
+      max: 8500
+    activities_per_person_day:
+      min: 3500
+      max: 8000
+    room_sharing_divisor: 2
+    local_cab_sharing_cap: 4
+
+city_tier_multipliers:
+  tier_1_metro: 1.25
+  tier_2_tourist_hub: 1.10
+  tier_3_town: 0.85
+  remote_island_himalayan: 1.30
+
+# Keyed by monthly footfall intensity (1 = quietest off-season, 5 = peak congestion)
+seasonal_multipliers:
+  1: 0.80
+  2: 0.90
+  3: 1.00
+  4: 1.18
+  5: 1.35
+
+intercity_transport:
+  # Average door-to-door speeds & buffers for pacing calculations
+  speeds:
+    road_kmh: 50
+    train_kmh: 65
+    flight_speed_kmh: 650
+    flight_fixed_hrs: 4.0
+
+  # Distance bands (km) -> default mode & per-person/leg min-max INR estimates
+  bands:
+    short_road_max_km: 300
+    medium_train_max_km: 800
+
+  # Per-person cost formulas by luxury level for each transport mode
+  # (road is shared across up to 4 travellers per vehicle for Mid-range/Premium/Luxury)
+  rates_inr:
+    road_per_km:
+      Budget:
+        min: 2.0
+        max: 4.0
+        shared_vehicle: false
+      Mid-range:
+        min: 11.0
+        max: 15.0
+        shared_vehicle: true
+      Premium:
+        min: 16.0
+        max: 22.0
+        shared_vehicle: true
+      Luxury:
+        min: 26.0
+        max: 38.0
+        shared_vehicle: true
+    train_per_leg:
+      Budget:
+        base_min: 300
+        base_max: 650
+        per_km_min: 0.7
+        per_km_max: 1.2
+      Mid-range:
+        base_min: 700
+        base_max: 1400
+        per_km_min: 1.4
+        per_km_max: 2.2
+      Premium:
+        base_min: 1400
+        base_max: 2600
+        per_km_min: 2.2
+        per_km_max: 3.4
+      Luxury:
+        base_min: 2600
+        base_max: 4800
+        per_km_min: 3.5
+        per_km_max: 5.5
+    flight_per_leg_per_person:
+      Budget:
+        min: 3200
+        max: 6000
+      Mid-range:
+        min: 4500
+        max: 8500
+      Premium:
+        min: 7500
+        max: 13500
+      Luxury:
+        min: 13000
+        max: 26000
+
+pacing_rules:
+  max_transit_hours_without_transit_day: 6.0
+  min_days_per_stop_default: 1.5
+  recommended_buffer_ratio: 0.15
+
+# Official Archaeological Survey of India (ASI) standard ticket schedule (INR)
+# Source: ASI / Ministry of Tourism (cashless online discount applied at some monuments)
+asi_official_entry_fees_inr:
+  world_heritage_indian: 50
+  world_heritage_foreign: 600
+  other_ticketed_indian: 40
+  other_ticketed_foreign: 600
+  source: "Archaeological Survey of India (ASI) official monument entry fee schedule"

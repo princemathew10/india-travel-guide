@@ -1,0 +1,82 @@
+{
+  "generated_at_utc": "2026-12-27T03:39:18.540113+00:00",
+  "dataset_summary": {
+    "total_places": 595,
+    "travel_destinations": 391,
+    "osm_venues_promoted": 204,
+    "osm_pois_cached_total": 1093,
+    "states_and_uts_covered": 36,
+    "categories_covered": 14,
+    "by_category": {
+      "heritage and monuments": 91,
+      "restaurants": 80,
+      "hotels": 60,
+      "pubs": 55,
+      "wildlife": 47,
+      "offbeat": 46,
+      "festivals": 43,
+      "religious": 40,
+      "nature": 35,
+      "mountains": 34,
+      "beaches": 27,
+      "adventure": 23,
+      "clubs": 9,
+      "deserts": 5
+    },
+    "official_footfall_records": 68,
+    "estimated_footfall_records": 527,
+    "asi_monuments_linked": 66
+  },
+  "official_sources": [
+    {
+      "name": "Ministry of Tourism \u2014 India Tourism Statistics 2026 (67th ed., Table 4.1.2)",
+      "coverage": "State/UT-wise Domestic & Foreign Tourist Visits (2024 & 2025), all 36 States/UTs",
+      "status": "official",
+      "reference_url": "https://360analytika.com/domestic-tourism-india-2025-state-wise-tourist-visits/",
+      "notes": "Delhi & Maharashtra 2025 provisional estimates by MoT; UP 2025 includes Maha Kumbh Mela visits."
+    },
+    {
+      "name": "Ministry of Tourism \u2014 India Tourism Data Compendium 2025 (66th ed.)",
+      "coverage": "ASI 145 Centrally Protected Ticketed Monuments (Table 4.2.3), FTA Age Distribution 2001-2024 (Tables 2.6.1/2.6.2), Monthly FTA Seasonality (Table 2.2.1)",
+      "status": "official",
+      "reference_url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/sep/doc2025927648801.pdf",
+      "notes": "Exact parsed FY 2024-25 sum: 54,231,255 domestic + 2,415,000 foreign visitors (matches printed Grand Total)."
+    },
+    {
+      "name": "J&K Economic Survey 2024-25 (Shrine Board Pilgrimage Figures)",
+      "coverage": "Vaishno Devi (94.56 lakh) and Amarnath Yatra (5.12 lakh) 2024 counts",
+      "status": "official",
+      "reference_url": "https://ijcrt.org/fulltext.php?paper=IJCRT2611748"
+    },
+    {
+      "name": "OpenStreetMap via Overpass API",
+      "coverage": "Named Indian restaurants, hotels/resorts, pubs/bars, and nightclubs",
+      "status": "official (community-mapped geospatial records, ODbL)",
+      "reference_url": "https://www.openstreetmap.org/copyright",
+      "fetch_meta": {
+        "fetched_at_utc": "2026-12-27T03:38:29Z",
+        "total_pois": 1093,
+        "states_represented": 16,
+        "by_category": {
+          "restaurants": 526,
+          "hotels": 457,
+          "pubs": 101,
+          "clubs": 9
+        },
+        "notes": "Fast C++ osmium KeyFilter parse of Geofabrik central-zone.osm.pbf + Photon/Nominatim real OSM rows across major Indian hubs.",
+        "license": "ODbL \u00a9 OpenStreetMap contributors"
+      }
+    }
+  ],
+  "estimation_methods": {
+    "monthly_footfall_1_to_5": "For non-ticketed sites, annual popularity tier is triangulated from MoT ITS 2026 state DTV baseline and modulated by regional IMD climate seasonality curves.",
+    "age_group_shares": "Government agencies do not publish destination-level age demographics. Category-level demographic priors are blended (85/15) with official MoT 2024 national FTA age brackets and always labeled 'estimated'.",
+    "daily_cost_by_luxury": "Computed deterministically from editable config/cost_assumptions.yaml using city-tier multipliers and official ASI entry ticket fees (INR 40 Indian / INR 600 Foreign) where applicable."
+  },
+  "limitations": [
+    "Uttar Pradesh's 2025 domestic total (155.74 crore) includes the historic Maha Kumbh Mela surge at Prayagraj.",
+    "Domestic Tourist Visits (DTV) count visits per State/UT, not unique travellers.",
+    "Destination-level age profiles and monthly footfall scores (1-5) are estimates rather than ticket-counter censuses.",
+    "OpenStreetMap hospitality/nightlife coverage is denser in metros and popular hubs than in remote districts."
+  ]
+}
