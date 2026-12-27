@@ -2,6 +2,8 @@
 
 An interactive multi-page **Streamlit** travel dashboard covering **643 real Indian destinations & curated venues** across **all 28 States and 8 Union Territories (36 total)** and **all 14 categories**, powered exclusively by free open data and zero paid API keys.
 
+[**Link to Dashboard**](https://princemathew10-india-travel-guide-app-hpfizq.streamlit.app/)
+
 [![Deploy on Streamlit Community Cloud](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=princemathew10/india-travel-guide&branch=main&mainModule=app.py)
 
 ---
