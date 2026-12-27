@@ -154,11 +154,11 @@ with right:
         f"""
         Every footfall, age-group, and cost figure in this dashboard carries an explicit label:
         <br/><br/>
-        {provenance_badge_html('official', 'Official')} Directly published by Government of India sources — Ministry of Tourism
+        {provenance_badge_html('official', '')} Directly published by Government of India sources — Ministry of Tourism
         (*India Tourism Statistics 2026*, *Data Compendium 2025*), Archaeological Survey of India (145 ticketed monuments FY 2024–25),
         J&amp;K Shrine Board reports, and OpenStreetMap community geodata.
         <br/><br/>
-        {provenance_badge_html('estimated', 'Estimated')} Transparently modeled where official destination-level censuses do not exist —
+        {provenance_badge_html('estimated', '')} Transparently modeled where official destination-level censuses do not exist —
         monthly 1–5 seasonality curves, per-destination age shares (blended with official 2024 FTA age brackets), and tiered INR costs
         computed from editable `config/cost_assumptions.yaml`.
         """,

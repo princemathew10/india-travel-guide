@@ -138,7 +138,7 @@ with hdr_col:
     st.subheader(f"Day-wise Itinerary ({int(num_days)} Days · {travel_month})")
 with dl_col:
     st.download_button(
-        "⬇️ Download Itinerary & Budget (CSV)",
+        "⬇️ Export Trip CSV",
         data=plan["csv_export"],
         file_name=f"india_trip_{start_city.lower().replace(' ', '_')}_{int(num_days)}d.csv",
         mime="text/csv",

@@ -20,7 +20,8 @@ COMMON_LAYOUT = dict(
 
 def state_official_tourism_chart(states_df: pd.DataFrame, metric: str = "dtv_2025", top_n: int = 15) -> go.Figure:
     col = metric if metric in states_df.columns else "dtv_2025"
-    label = "Domestic Tourist Visits (2025, Crore)" if "dtv" in col else "Foreign Tourist Visits (2025, Lakh)"
+    label = "2025 Domestic Visits (Crore)" if "dtv" in col else "2025 Foreign Visits (Lakh)"
+    short_title = f"Top {top_n} States/UTs — 2025 {'DTV (Crore)' if 'dtv' in col else 'FTV (Lakh)'}"
     divisor = 1e7 if "dtv" in col else 1e5
     sub = states_df.sort_values(col, ascending=False).head(top_n).copy()
     sub["scaled"] = sub[col] / divisor
@@ -31,12 +32,12 @@ def state_official_tourism_chart(states_df: pd.DataFrame, metric: str = "dtv_202
         x="scaled",
         y="state",
         orientation="h",
-        title=f"Top {top_n} States/UTs — {label} [Official MoT]",
+        title=short_title,
         labels={"scaled": label, "state": ""},
         color="scaled",
         color_continuous_scale=["#0F6E6E", "#F4A261", "#E05A2B"],
     )
-    fig.update_layout(**COMMON_LAYOUT, height=430, coloraxis_showscale=False)
+    fig.update_layout(**COMMON_LAYOUT, height=430, coloraxis_showscale=False, title_font_size=15)
     fig.update_traces(hovertemplate="%{y}: <b>%{x:,.2f}</b><extra></extra>")
     return fig
 
@@ -49,7 +50,7 @@ def top_destinations_bar_chart(df: pd.DataFrame, month: str, top_n: int = 12) ->
     work["official_sort"] = work["annual_visitors_official"].fillna(0)
     top = work.sort_values([ff_col, "official_sort", "name"], ascending=[False, False, True]).head(top_n).copy()
     top = top.sort_values([ff_col, "official_sort"], ascending=[True, True])
-    top["label"] = top["name"] + " (" + top["state"].str.slice(0, 12) + ")"
+    top["label"] = top["name"].str.slice(0, 22) + " (" + top["state"].str.slice(0, 8) + ")"
 
     fig = px.bar(
         top,
@@ -58,11 +59,17 @@ def top_destinations_bar_chart(df: pd.DataFrame, month: str, top_n: int = 12) ->
         orientation="h",
         color="footfall_status",
         color_discrete_map={"official": "#16A34A", "estimated": "#F59E0B"},
-        title=f"Top {len(top)} Places in {month} (Footfall Level 1–5)",
-        labels={ff_col: "Monthly Footfall Intensity (1–5)", "label": "", "footfall_status": "Provenance"},
-        hover_data={"state": True, "category": True, "crowd_level": True, "label": False},
+        title=f"Top {len(top)} Places in {month} (1–5)",
+        labels={ff_col: "Footfall Level (1–5)", "label": "", "footfall_status": ""},
+        hover_data={"name": True, "state": True, "category": True, "crowd_level": True, "label": False},
     )
-    fig.update_layout(**COMMON_LAYOUT, height=max(320, 30 * len(top) + 80), xaxis=dict(range=[0, 5.4], dtick=1))
+    fig.update_layout(
+        **COMMON_LAYOUT,
+        height=max(360, 30 * len(top) + 100),
+        xaxis=dict(range=[0, 5.4], dtick=1),
+        title_font_size=15,
+        legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="right", x=1, title_text=""),
+    )
     return fig
 
 
@@ -109,10 +116,11 @@ def age_category_heatmap(df: pd.DataFrame) -> go.Figure:
         text_auto=".1f",
         aspect="auto",
         color_continuous_scale="YlOrRd",
-        title="Average Visitor Share (%) — Category × Age Group [Estimated]",
-        labels=dict(x="Age Group / Segment", y="Category", color="Share (%)"),
+        title="Category × Age Group Share (%) [Estimated]",
+        labels=dict(x="", y="", color="%"),
     )
-    fig.update_layout(**COMMON_LAYOUT, height=max(420, 32 * len(grouped) + 100))
+    fig.update_xaxes(tickmode="array", tickvals=labels, ticktext=labels)
+    fig.update_layout(**COMMON_LAYOUT, height=max(420, 32 * len(grouped) + 90), title_font_size=15)
     return fig
 
 
@@ -123,7 +131,7 @@ def age_destination_heatmap(df: pd.DataFrame, sort_age_label: str = "18-25", top
     labels = list(AGE_GROUP_COLS.keys())
     sort_col = AGE_GROUP_COLS.get(sort_age_label, "age_18_25")
     sub = df.sort_values(sort_col, ascending=False).head(top_n).copy()
-    sub["place_label"] = sub["name"].str.slice(0, 34) + " (" + sub["state"].str.slice(0, 10) + ")"
+    sub["place_label"] = sub["name"].str.slice(0, 24)
     mat = sub.set_index("place_label")[cols].round(1)
     mat.columns = labels
 
@@ -132,10 +140,11 @@ def age_destination_heatmap(df: pd.DataFrame, sort_age_label: str = "18-25", top
         text_auto=".1f",
         aspect="auto",
         color_continuous_scale="Tealrose",
-        title=f"Top {len(mat)} Places for '{sort_age_label}' — Destination × Age Group [Estimated]",
-        labels=dict(x="Age Group / Segment", y="Destination", color="Share (%)"),
+        title=f"Top {len(mat)} for '{sort_age_label}' × Age (%) [Estimated]",
+        labels=dict(x="", y="", color="%"),
     )
-    fig.update_layout(**COMMON_LAYOUT, height=max(400, 26 * len(mat) + 120))
+    fig.update_xaxes(tickmode="array", tickvals=labels, ticktext=labels)
+    fig.update_layout(**COMMON_LAYOUT, height=max(420, 26 * len(mat) + 100), title_font_size=15)
     return fig
 
 
@@ -171,11 +180,15 @@ def trip_cost_breakdown_chart(cost_breakdown: dict[str, Any]) -> go.Figure:
         )
     )
     fig.update_layout(
-        **COMMON_LAYOUT,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(255,255,255,0.65)",
+        font=dict(family="Inter, sans-serif", color="#1E293B"),
+        margin=dict(l=16, r=16, t=48, b=52),
         barmode="group",
-        title="Estimated Trip Cost Range by Category (Total INR)",
+        title="Cost Range by Bucket (Total INR)",
+        title_font_size=15,
         yaxis_title="Amount (₹ INR)",
-        height=350,
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        height=370,
+        legend=dict(orientation="h", yanchor="top", y=-0.16, xanchor="center", x=0.5),
     )
     return fig

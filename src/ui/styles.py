@@ -88,8 +88,8 @@ def inject_global_css() -> None:
         /* KPI cards */
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-            gap: 0.85rem;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 0.75rem;
             margin: 0.75rem 0 1.25rem 0;
         }
         .kpi-card {

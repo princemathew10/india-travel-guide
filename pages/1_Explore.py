@@ -143,9 +143,15 @@ dest_choices = sorted(filtered[filtered["record_type"] == "destination"]["name"]
 if not dest_choices:
     dest_choices = sorted(filtered["name"].unique().tolist())
 
+default_anchor_idx = 0
+for pref in ("Taj Mahal", "Agra Fort", "Amber Fort, Jaipur"):
+    if pref in dest_choices:
+        default_anchor_idx = dest_choices.index(pref)
+        break
+
 nc1, nc2, nc3, nc4 = st.columns([2.0, 1.0, 1.4, 0.9])
 with nc1:
-    anchor_name = st.selectbox("Select a place to inspect nearby venues", dest_choices, index=0)
+    anchor_name = st.selectbox("Select a place to inspect nearby venues", dest_choices, index=default_anchor_idx)
 with nc2:
     radius_km = st.slider("Search radius (km)", min_value=5, max_value=60, value=20, step=5)
 with nc3:
