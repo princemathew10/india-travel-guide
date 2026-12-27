@@ -134,3 +134,15 @@ def load_provenance_manifest() -> dict[str, Any]:
     if not p.exists():
         return {}
     return json.loads(p.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def _load_geojson_cached(path_str: str, mtime: float) -> dict[str, Any]:
+    return json.loads(Path(path_str).read_text(encoding="utf-8"))
+
+
+def load_india_geojson() -> dict[str, Any]:
+    p = DATA_DIR / "india_states_official.geojson"
+    if not p.exists():
+        raise FileNotFoundError(f"Missing official India GeoJSON: {p}")
+    return _load_geojson_cached(str(p.resolve()), p.stat().st_mtime)

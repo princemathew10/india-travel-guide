@@ -13,7 +13,8 @@ An interactive multi-page **Streamlit** travel dashboard covering **595 real Ind
 - **All 36 States & Union Territories** and **all 14 categories**: `nature`, `beaches`, `mountains`, `deserts`, `wildlife`, `heritage and monuments`, `religious`, `adventure`, `offbeat`, `festivals`, `restaurants`, `hotels`, `pubs`, `clubs`
 - **Strict Provenance Discipline**: Every footfall, age-group, and daily-cost value is explicitly labeled **`Official`** (green badge) or **`Estimated`** (amber badge) with its source or method — no invented statistics
 - **Editable Cost Assumptions**: Customize all daily stay, food, local travel, activities, tier, seasonal, and intercity transport assumptions in `config/cost_assumptions.yaml`
-- **Zero Paid API Keys**: Free CartoDB Positron / OpenStreetMap map tiles via Folium, Plotly interactive charts, and optional live OSM fallback
+- **Complete India Boundaries (incl. J&K & Ladakh)**: All national Folium maps overlay a 36-state Survey of India–aligned GeoJSON (`data/india_states_official.geojson`) onto borderless Esri terrain tiles (no conflicting foreign borders), with optional layer toggles including OpenStreetMap streets
+- **Zero Paid API Keys**: Free Esri borderless terrain & OpenStreetMap map tiles via Folium, Plotly interactive charts, and optional live OSM fallback
 
 ---
 

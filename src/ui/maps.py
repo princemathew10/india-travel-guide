@@ -1,4 +1,9 @@
-"""Reusable free-tile Folium map builders (CartoDB Positron & OpenStreetMap, no API keys)."""
+"""Reusable Folium map builders displaying India's complete Survey of India-aligned boundaries (incl. J&K & Ladakh).
+
+National maps default to borderless Esri World Shaded Relief terrain tiles overlaid with
+`data/india_states_official.geojson` (all 36 States & UTs, zero conflicting foreign borders, zero API keys).
+Street-level nearby venue maps keep OpenStreetMap streets as default for restaurant/hotel navigation.
+"""
 
 from __future__ import annotations
 
@@ -10,9 +15,16 @@ import pandas as pd
 from folium.plugins import HeatMap, MarkerCluster
 
 from src.config_loader import format_inr
-from src.data_loader import get_monthly_footfall_col
+from src.data_loader import get_monthly_footfall_col, load_india_geojson
 
-INDIA_CENTER = [22.5, 80.5]
+INDIA_CENTER = [22.8, 82.0]
+INDIA_FULL_BOUNDS = [[6.7, 68.0], [37.2, 97.5]]
+
+ESRI_SHADED_TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}"
+ESRI_PHYSICAL_TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}"
+ESRI_OCEAN_TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}"
+
+ESRI_ATTR = "Tiles &copy; Esri &mdash; Source: Esri, USGS, NOAA | Boundaries: Survey of India-aligned GeoJSON (DataMeet/udit-001)"
 
 FOOTFALL_COLORS = {
     1: "#0F766E",  # quiet teal
@@ -30,14 +42,86 @@ OSM_CAT_COLORS = {
 }
 
 
-def _base_map(center: list[float] | None = None, zoom_start: int = 5) -> folium.Map:
+def _add_official_india_boundary(m: folium.Map, fill_opacity: float = 0.22, weight: float = 1.35) -> None:
+    """Overlay complete 36-state India polygon boundaries (J&K, Ladakh, Arunachal Pradesh)."""
+    try:
+        gj = load_india_geojson()
+    except FileNotFoundError:
+        return
+
+    folium.GeoJson(
+        gj,
+        name="India Official Boundaries (36 States/UTs)",
+        interactive=False,
+        style_function=lambda _feat: {
+            "fillColor": "#FFFDF9",
+            "fillOpacity": fill_opacity,
+            "color": "#0F6E6E",
+            "weight": weight,
+            "opacity": 0.90,
+        },
+    ).add_to(m)
+
+
+def _base_map(
+    center: list[float] | None = None,
+    zoom_start: int = 5,
+    street_default: bool = False,
+    fit_india: bool = False,
+) -> folium.Map:
+    """Create a Folium map with complete official India boundary overlay and free borderless tiles."""
     m = folium.Map(
         location=center or INDIA_CENTER,
         zoom_start=zoom_start,
-        tiles="CartoDB positron",
+        tiles=None,
         control_scale=True,
     )
-    folium.TileLayer("OpenStreetMap", name="OpenStreetMap").add_to(m)
+    if street_default:
+        folium.TileLayer(
+            tiles=ESRI_SHADED_TILES,
+            attr=ESRI_ATTR,
+            name="Esri Terrain (Borderless)",
+            show=False,
+            max_zoom=13,
+        ).add_to(m)
+        folium.TileLayer(
+            "OpenStreetMap",
+            name="OpenStreetMap (Streets)",
+            show=True,
+        ).add_to(m)
+        _add_official_india_boundary(m, fill_opacity=0.0, weight=1.5)
+    else:
+        folium.TileLayer(
+            tiles=ESRI_OCEAN_TILES,
+            attr=ESRI_ATTR,
+            name="Esri Clean Ocean Canvas",
+            show=False,
+            max_zoom=13,
+        ).add_to(m)
+        folium.TileLayer(
+            tiles=ESRI_PHYSICAL_TILES,
+            attr=ESRI_ATTR,
+            name="Esri Physical Relief",
+            show=False,
+            max_zoom=8,
+        ).add_to(m)
+        folium.TileLayer(
+            "OpenStreetMap",
+            name="OpenStreetMap (Streets)",
+            show=False,
+        ).add_to(m)
+        # Add default layer last with show=True so Folium checks it by default
+        folium.TileLayer(
+            tiles=ESRI_SHADED_TILES,
+            attr=ESRI_ATTR,
+            name="Esri Terrain (Borderless)",
+            show=True,
+            max_zoom=13,
+        ).add_to(m)
+        _add_official_india_boundary(m, fill_opacity=0.22, weight=1.35)
+        if fit_india:
+            m.fit_bounds(INDIA_FULL_BOUNDS)
+
     return m
 
 
@@ -57,14 +141,14 @@ def build_explore_map(
     show_heatmap: bool = True,
     use_cluster: bool = False,
 ) -> folium.Map:
-    """Build India footfall intensity map for the Explore page with rich provenance popups."""
-    m = _base_map(INDIA_CENTER, zoom_start=5)
+    """Build India footfall intensity map for the Explore page with official J&K/Ladakh boundaries."""
+    m = _base_map(INDIA_CENTER, zoom_start=4, fit_india=True)
     if df.empty:
         folium.LayerControl().add_to(m)
         return m
 
     ff_col = get_monthly_footfall_col(month)
-    # Fit bounds softly if user filtered to a subset
+    # Fit bounds softly only when user filtered down to a specific regional subset
     if len(df) < 120:
         lats, lons = df["latitude"].astype(float), df["longitude"].astype(float)
         m.fit_bounds([[float(lats.min()) - 0.8, float(lons.min()) - 0.8], [float(lats.max()) + 0.8, float(lons.max()) + 0.8]])
@@ -132,9 +216,9 @@ def build_explore_map(
 
 
 def build_nearby_osm_map(center_row: pd.Series, nearby_df: pd.DataFrame) -> folium.Map:
-    """Build focused local map showing a selected destination and nearby OSM venues."""
+    """Build focused street-level map showing a selected destination and nearby OSM venues."""
     clat, clon = float(center_row["latitude"]), float(center_row["longitude"])
-    m = _base_map([clat, clon], zoom_start=12)
+    m = _base_map([clat, clon], zoom_start=12, street_default=True)
 
     folium.Marker(
         location=[clat, clon],
@@ -174,7 +258,7 @@ def build_nearby_osm_map(center_row: pd.Series, nearby_df: pd.DataFrame) -> foli
 
 def build_my_travels_map(visited_df: pd.DataFrame, recs: list[dict[str, Any]]) -> folium.Map:
     """Plot visited places in slate-indigo and top 5 recommended places in vibrant saffron."""
-    m = _base_map(INDIA_CENTER, zoom_start=5)
+    m = _base_map(INDIA_CENTER, zoom_start=4, fit_india=True)
 
     for _, r in visited_df.iterrows():
         folium.CircleMarker(
@@ -209,8 +293,8 @@ def build_my_travels_map(visited_df: pd.DataFrame, recs: list[dict[str, Any]]) -
 
 
 def build_vibe_map(ranked_df: pd.DataFrame) -> folium.Map:
-    """Color-code ranked vibe matches by match_score (0-100%)."""
-    m = _base_map(INDIA_CENTER, zoom_start=5)
+    """Color-code ranked vibe matches by match_score (0-100%) over official India boundaries."""
+    m = _base_map(INDIA_CENTER, zoom_start=4, fit_india=True)
     for _, r in ranked_df.iterrows():
         sc = float(r["match_score"])
         color = "#059669" if sc >= 80 else ("#0F6E6E" if sc >= 60 else ("#D97706" if sc >= 40 else "#64748B"))
@@ -247,7 +331,7 @@ def build_trip_route_map(
     legs: list[dict[str, Any]],
 ) -> folium.Map:
     """Plot start city and numbered optimized route stops connected by polylines."""
-    m = _base_map([start_coords[0], start_coords[1]], zoom_start=5)
+    m = _base_map([start_coords[0], start_coords[1]], zoom_start=5, fit_india=False)
     pts = [[start_coords[0], start_coords[1]]]
 
     folium.Marker(
@@ -290,6 +374,8 @@ def build_trip_route_map(
         lats = [p[0] for p in pts]
         lons = [p[1] for p in pts]
         m.fit_bounds([[min(lats) - 1.0, min(lons) - 1.0], [max(lats) + 1.0, max(lons) + 1.0]])
+    else:
+        m.fit_bounds(INDIA_FULL_BOUNDS)
 
     folium.LayerControl().add_to(m)
     return m

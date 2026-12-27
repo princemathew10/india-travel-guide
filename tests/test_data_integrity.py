@@ -89,3 +89,33 @@ def test_official_reference_tables_complete() -> None:
     assert osm_df["osm_id"].notna().all()
     assert (osm_df["latitude"].between(6.5, 37.5)).all()
     assert (osm_df["longitude"].between(68.0, 97.5)).all()
+
+
+def test_official_india_geojson_covers_complete_jk_ladakh_and_36_states() -> None:
+    from src.data_loader import load_india_geojson
+
+    gj = load_india_geojson()
+    feats = gj.get("features", [])
+    assert len(feats) == 36, f"Expected 36 States/UTs, got {len(feats)}"
+
+    def _bbox(geom: dict) -> tuple[float, float, float, float]:
+        lats, lons = [], []
+
+        def _walk(c):
+            if isinstance(c[0], (int, float)):
+                lons.append(float(c[0]))
+                lats.append(float(c[1]))
+            else:
+                for x in c:
+                    _walk(x)
+
+        _walk(geom["coordinates"])
+        return min(lats), max(lats), min(lons), max(lons)
+
+    by_state = {f["properties"]["state"]: _bbox(f["geometry"]) for f in feats}
+    assert "Jammu & Kashmir" in by_state
+    assert "Ladakh" in by_state
+    ladakh = by_state["Ladakh"]
+    arun = by_state["Arunachal Pradesh"]
+    assert ladakh[1] >= 37.0 and ladakh[2] <= 73.0 and ladakh[3] >= 80.0
+    assert arun[3] >= 97.3

@@ -99,7 +99,7 @@ with map_col:
     st.subheader(f"Footfall Intensity Map — {selected_month}")
     fmap = build_explore_map(filtered, selected_month, show_heatmap=show_heatmap, use_cluster=use_cluster)
     st_folium(fmap, height=490, width=None, use_container_width=True, returned_objects=[])
-    st.caption("Marker colour: teal (1/5 quiet) → green (2) → amber (3) → orange (4) → crimson (5/5 peak). Tiles: CartoDB Positron / OpenStreetMap.")
+    st.caption("Marker colour: teal (1/5 quiet) → green (2) → amber (3) → orange (4) → crimson (5/5 peak). Complete India boundaries (incl. J&K & Ladakh) over borderless Esri terrain.")
 
 with chart_col:
     st.subheader(f"Top Places in {selected_month}")
