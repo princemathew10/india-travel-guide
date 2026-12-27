@@ -32,8 +32,9 @@ def get_nearby_osm_pois(
     categories: list[str] | None = None,
     limit: int = 30,
     auto_expand_max_km: float = 80.0,
+    sort_by: str = "rating",
 ) -> pd.DataFrame:
-    """Return nearby restaurants, hotels, pubs, and clubs sorted by distance (km)."""
+    """Return nearby restaurants, hotels, pubs, and clubs ordered by review/rating score (default) or distance."""
     if osm_df is None or osm_df.empty:
         return pd.DataFrame()
 
@@ -51,9 +52,24 @@ def get_nearby_osm_pois(
     )
     df["distance_km"] = np.round(dists, 2)
 
-    nearby = df[df["distance_km"] <= float(radius_km)].sort_values("distance_km")
+    nearby = df[df["distance_km"] <= float(radius_km)].copy()
     if nearby.empty and auto_expand_max_km > radius_km:
-        nearby = df[df["distance_km"] <= float(auto_expand_max_km)].sort_values("distance_km")
+        nearby = df[df["distance_km"] <= float(auto_expand_max_km)].copy()
+    if nearby.empty:
+        return nearby
+
+    if sort_by == "rating" and "rating_score" in nearby.columns:
+        nearby["rating_score"] = pd.to_numeric(nearby["rating_score"], errors="coerce").fillna(3.5)
+        if "review_count" not in nearby.columns:
+            nearby["review_count"] = 0
+        else:
+            nearby["review_count"] = pd.to_numeric(nearby["review_count"], errors="coerce").fillna(0).astype(int)
+        nearby = nearby.sort_values(
+            ["rating_score", "review_count", "distance_km"],
+            ascending=[False, False, True],
+        )
+    else:
+        nearby = nearby.sort_values("distance_km", ascending=True)
 
     return nearby.head(limit).reset_index(drop=True)
 
@@ -119,7 +135,12 @@ out 50;
                     "cuisine_or_type": str(tags.get("cuisine") or tourism or amenity).replace(";", ", "),
                     "osm_tags": "",
                     "osm_url": f"https://www.openstreetmap.org/{el.get('type', 'node')}/{el.get('id')}",
-                    "source": "OpenStreetMap (Live Overpass API)",
+                    "source": "OpenStreetMap (Live)",
+                    "rating_score": 3.7,
+                    "review_count": 0,
+                    "rating_status": "estimated",
+                    "rating_source": "OpenStreetMap live query (unrated)",
+                    "review_highlights": "",
                 })
             if not rows:
                 return pd.DataFrame(), None
@@ -128,7 +149,7 @@ out 50;
                 _vectorized_haversine_km(lat, lon, res["latitude"].to_numpy(float), res["longitude"].to_numpy(float)),
                 2,
             )
-            return res.sort_values("distance_km").reset_index(drop=True), None
+            return res.sort_values(["rating_score", "distance_km"], ascending=[False, True]).reset_index(drop=True), None
         except Exception as exc:  # noqa: BLE001
             last_err = f"{type(exc).__name__}: {exc}"
 
@@ -168,13 +189,18 @@ out 50;
                     "name": str(name).strip(),
                     "category": cat,
                     "state": "",
-                    "hub_city": "Live OSM query",
+                    "hub_city": "Live query",
                     "latitude": float(geom[1]),
                     "longitude": float(geom[0]),
                     "cuisine_or_type": str(props.get("osm_value") or cat),
                     "osm_tags": "",
                     "osm_url": f"https://www.openstreetmap.org/{el_type}/{el_id}",
-                    "source": "OpenStreetMap (Live Photon API)",
+                    "source": "OpenStreetMap (Live)",
+                    "rating_score": 3.7,
+                    "review_count": 0,
+                    "rating_status": "estimated",
+                    "rating_source": "OpenStreetMap live query (unrated)",
+                    "review_highlights": "",
                 })
         if rows:
             res = pd.DataFrame(rows)
@@ -182,7 +208,7 @@ out 50;
                 _vectorized_haversine_km(lat, lon, res["latitude"].to_numpy(float), res["longitude"].to_numpy(float)),
                 2,
             )
-            return res.sort_values("distance_km").reset_index(drop=True), None
+            return res.sort_values(["rating_score", "distance_km"], ascending=[False, True]).reset_index(drop=True), None
     except Exception:  # noqa: BLE001
         pass
 

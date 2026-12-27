@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import html
+
 import streamlit as st
 
 from src.config_loader import format_inr
@@ -13,7 +15,13 @@ from src.data_loader import (
     load_official_age_baseline,
 )
 from src.ui.charts import age_category_heatmap, age_destination_heatmap, official_age_benchmark_chart
-from src.ui.styles import inject_global_css, provenance_badge_html, render_hero
+from src.ui.styles import (
+    google_maps_link_html,
+    inject_global_css,
+    provenance_badge_html,
+    rating_pill_html,
+    render_hero,
+)
 
 st.set_page_config(page_title="Who Travels Where · India Travel Guide", page_icon="👥", layout="wide")
 inject_global_css()
@@ -83,17 +91,27 @@ top_age = filtered.sort_values([age_col, "name"], ascending=[False, True]).head(
 cols = st.columns(3)
 for idx, (_, r) in enumerate(top_age.iterrows()):
     with cols[idx % 3]:
+        r_pill = rating_pill_html(
+            r.get("rating_score"),
+            int(r.get("review_count", 0) or 0),
+            str(r.get("rating_status", "estimated")),
+            str(r.get("rating_source", "")),
+        )
+        gmaps_btn = google_maps_link_html(str(r["name"]), str(r["state"]))
         st.markdown(
             f"""
             <div class="travel-card {'accent' if idx % 2 == 0 else ''}">
-                <h4>{r['name']} <span class="score-pill" style="float:right;">{float(r[age_col]):.1f}%</span></h4>
-                <div class="travel-meta">{r['state']} · {str(r['category']).title()}</div>
-                <div class="travel-desc">{r['description']}</div>
+                <h4>{html.escape(str(r['name']))} <span class="score-pill" style="float:right;">{float(r[age_col]):.1f}%</span></h4>
+                <div class="travel-meta">{html.escape(str(r['state']))} · {html.escape(str(r['category']).title())} · {r_pill}</div>
+                <div class="travel-desc">{html.escape(str(r['description']))}</div>
                 <div>
                     {provenance_badge_html(r['age_status'], 'Age', str(r['age_source']))}
                     {provenance_badge_html(r['footfall_status'], 'Footfall', str(r['footfall_source']))}
                 </div>
-                <div class="source-note">Best: {str(r['best_months']).replace('|', ', ')} · Mid-range: {format_inr(r['cost_mid_range'])}/day</div>
+                <div class="card-actions">
+                    <span class="source-note" style="margin:0;">Best: {html.escape(str(r['best_months']).replace('|', ', '))} · Mid: {format_inr(r['cost_mid_range'])}/day</span>
+                    {gmaps_btn}
+                </div>
             </div>
             """,
             unsafe_allow_html=True,

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import html
+
 import streamlit as st
 from streamlit_folium import st_folium
 
@@ -14,7 +16,13 @@ from src.recommender import (
     recommend_destinations,
 )
 from src.ui.maps import build_my_travels_map
-from src.ui.styles import inject_global_css, provenance_badge_html, render_hero, tag_chips_html
+from src.ui.styles import (
+    google_maps_link_html,
+    inject_global_css,
+    provenance_badge_html,
+    render_hero,
+    tag_chips_html,
+)
 
 st.set_page_config(page_title="My Travels · India Travel Guide", page_icon="🎒", layout="wide")
 inject_global_css()
@@ -121,17 +129,21 @@ with left_col:
             provenance_badge_html(rec["footfall_status"], "Footfall", rec["footfall_source"])
             + provenance_badge_html(rec["cost_status"], "Cost", rec["cost_source"])
         )
+        gmaps_btn = google_maps_link_html(rec["name"], rec["state"])
         st.markdown(
             f"""
             <div class="travel-card {'accent' if idx == 1 else ''}">
-                <h4>#{idx} {rec['name']} <span class="score-pill" style="float:right;">{rec['score']}% match</span></h4>
+                <h4>#{idx} {html.escape(rec['name'])} <span class="score-pill" style="float:right;">{rec['score']}% match</span></h4>
                 <div class="travel-meta">
-                    {rec['state']} · {rec['category'].title()} · {target_month} Footfall: <b>{rec['month_footfall']}/5</b> ({rec['crowd_level']}) · Mid-range: <b>{format_inr(rec['cost_mid_range'])}/day</b>
+                    {html.escape(rec['state'])} · {html.escape(rec['category'].title())} · {target_month} Footfall: <b>{rec['month_footfall']}/5</b> ({html.escape(rec['crowd_level'])}) · Mid-range: <b>{format_inr(rec['cost_mid_range'])}/day</b>
                 </div>
-                <div class="travel-desc"><b>Why we picked it:</b> {rec['explanation'].replace('**', '')}</div>
+                <div class="travel-desc"><b>Why we picked it:</b> {html.escape(rec['explanation'].replace('**', ''))}</div>
                 <div>{badges}</div>
                 <div style="margin-top:0.3rem;">{tag_chips_html(rec['tags'], 6)}</div>
-                <div class="source-note">Season fit: {int(rec['season_score'])}% · Crowd comfort: {int(rec['crowd_score'])}% · Similarity: {int(rec['similarity_score'])}%</div>
+                <div class="card-actions">
+                    <span class="source-note" style="margin:0;">Season fit: {int(rec['season_score'])}% · Crowd comfort: {int(rec['crowd_score'])}% · Similarity: {int(rec['similarity_score'])}%</span>
+                    {gmaps_btn}
+                </div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -141,4 +153,4 @@ with right_col:
     st.markdown("#### Visited (Slate) vs Recommended (Orange)")
     m = build_my_travels_map(visited_df, recs)
     st_folium(m, height=540, width=None, use_container_width=True, returned_objects=[])
-    st.caption("Click any orange pin to inspect score and provenance. Diversity re-ranking avoids repeating the same state/category.")
+    st.caption("Default view: OpenStreetMap streets + official India boundaries. Click any orange pin to inspect score, provenance & Google Maps link.")

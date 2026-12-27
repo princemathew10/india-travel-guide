@@ -11,7 +11,12 @@ from src.data_loader import MONTHS, load_destinations, load_osm_pois
 from src.trip_planner import START_CITIES, build_itinerary
 from src.ui.charts import trip_cost_breakdown_chart
 from src.ui.maps import build_trip_route_map
-from src.ui.styles import inject_global_css, provenance_badge_html, render_hero
+from src.ui.styles import (
+    google_maps_link_html,
+    inject_global_css,
+    provenance_badge_html,
+    render_hero,
+)
 
 st.set_page_config(page_title="Trip Planner · India Travel Guide", page_icon="🧳", layout="wide")
 inject_global_css()
@@ -26,7 +31,7 @@ df, osm_df, cfg = _load()
 
 render_hero(
     "Trip Planner & Cost Estimator",
-    "Pick your destinations and preferences to generate an optimized route, pacing alerts, a day-wise itinerary with nearby OSM dining/stays, and a customizable INR cost range split across 5 buckets.",
+    "Pick your destinations and preferences to generate an optimized route on OpenStreetMap with official India boundaries, pacing alerts, top-rated nearby dining/stays with Google Maps links, and an editable INR cost split.",
 )
 
 dest_options = sorted(df[df["record_type"] == "destination"]["name"].unique().tolist())
@@ -150,5 +155,22 @@ for dp in plan["day_plan"]:
         st.markdown(f"**🌅 Morning:** {dp['morning']}")
         st.markdown(f"**☀️ Afternoon:** {dp['afternoon']}")
         st.markdown(f"**🌆 Evening:** {dp['evening']}")
-        st.markdown(f"**👥 Crowds:** {dp['crowd_advisory']} &nbsp;|&nbsp; **🍽️ Nearby OSM picks:** {dp['nearby_food_stay']}")
+        st.markdown(f"**👥 Crowds:** {dp['crowd_advisory']}")
+
+        # Clickable Google Maps links for the stop and its top-rated nearby picks
+        links_html = [google_maps_link_html(dp["stop_name"], dp["state"], label=f"Open {dp['stop_name'][:24]} in Maps ↗")]
+        for nv in dp.get("nearby_venues", []):
+            links_html.append(
+                google_maps_link_html(
+                    nv["name"],
+                    nv["state"],
+                    label=f"{nv['name'][:22]} (⭐{nv['rating_score']:.1f}) ↗",
+                )
+            )
+        st.markdown(
+            f"<div style='margin:0.4rem 0 0.25rem 0;display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;'>"
+            f"<span style='font-size:0.86rem;font-weight:600;color:#334155;'>📍 Google Maps &amp; Top-Rated Nearby:</span> "
+            f"{' '.join(links_html)}</div>",
+            unsafe_allow_html=True,
+        )
         st.caption(f"Provenance: {dp['provenance_note']}")

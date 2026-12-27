@@ -64,6 +64,28 @@ def get_monthly_footfall_col(month: str) -> str:
     return f"footfall_{m.lower()}"
 
 
+def get_monthly_visitors_col(month: str) -> str:
+    """Return DataFrame visitor-count column name for a 3-letter month abbreviation."""
+    m = month[:3].capitalize()
+    if m not in MONTHS:
+        raise ValueError(f"Invalid month '{month}'. Expected one of {MONTHS}.")
+    return f"visitors_{m.lower()}"
+
+
+def format_visitors(count: int | float | None) -> str:
+    """Format visitor counts compactly for cards and map popups (e.g. 748K, 1.2M)."""
+    if count is None or (isinstance(count, float) and math.isnan(count)):
+        return "—"
+    val = float(count)
+    if val >= 10_000_000:
+        return f"{val / 10_000_000:.2f} Cr"
+    if val >= 1_000_000:
+        return f"{val / 1_000_000:.2f}M"
+    if val >= 1_000:
+        return f"{val / 1_000:.0f}K" if val >= 10_000 else f"{val / 1_000:.1f}K"
+    return f"{int(round(val)):,}"
+
+
 def footfall_to_crowd_label(level: int | float) -> str:
     lv = int(round(level))
     if lv <= 1:
@@ -106,11 +128,22 @@ def _load_csv(filename: str) -> pd.DataFrame:
 def load_destinations() -> pd.DataFrame:
     df = _load_csv("destinations.csv")
     df["annual_visitors_official"] = pd.to_numeric(df["annual_visitors_official"], errors="coerce")
+    if "annual_visitors_est" in df.columns:
+        df["annual_visitors_est"] = pd.to_numeric(df["annual_visitors_est"], errors="coerce")
+    if "rating_score" in df.columns:
+        df["rating_score"] = pd.to_numeric(df["rating_score"], errors="coerce")
+    if "review_count" in df.columns:
+        df["review_count"] = pd.to_numeric(df["review_count"], errors="coerce").fillna(0).astype(int)
     return df
 
 
 def load_osm_pois() -> pd.DataFrame:
-    return _load_csv("osm_pois.csv")
+    df = _load_csv("osm_pois.csv")
+    if "rating_score" in df.columns:
+        df["rating_score"] = pd.to_numeric(df["rating_score"], errors="coerce")
+    if "review_count" in df.columns:
+        df["review_count"] = pd.to_numeric(df["review_count"], errors="coerce").fillna(0).astype(int)
+    return df
 
 
 def load_official_state_tourism() -> pd.DataFrame:

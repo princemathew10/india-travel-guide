@@ -40,13 +40,14 @@ df, osm_df, states_df, asi_df, manifest = _load_all()
 
 render_hero(
     "India Travel Guide",
-    "Explore 500+ destinations, restaurants, hotels & nightlife across all 28 States and 8 Union Territories — built exclusively with free open data and transparent Official vs Estimated provenance.",
+    "Explore 600+ destinations, top-rated stays, restaurants & nightlife across all 28 States and 8 Union Territories — powered by official statistics, OpenStreetMap, triangulated open-source reviews & complete official India maps.",
 )
 
 total_places = len(df)
 dest_count = int((df["record_type"] == "destination").sum())
 venue_count = int((df["record_type"] == "venue").sum())
 official_ff = int((df["footfall_status"] == "official").sum())
+tri_reviews = int((osm_df["rating_status"] == "triangulated").sum()) if "rating_status" in osm_df.columns else 0
 states_cov = int(df["state"].nunique())
 dtv_2025_cr = float(states_df["dtv_2025"].sum()) / 1e7
 ftv_2025_cr = float(states_df["ftv_2025"].sum()) / 1e7
@@ -57,7 +58,7 @@ st.markdown(
         <div class="kpi-card">
             <div class="kpi-label">Places Mapped</div>
             <div class="kpi-value">{total_places:,}</div>
-            <div class="kpi-sub">{dest_count} destinations · {venue_count} OSM venues</div>
+            <div class="kpi-sub">{dest_count} destinations · {venue_count} curated venues</div>
         </div>
         <div class="kpi-card teal">
             <div class="kpi-label">States &amp; UTs</div>
@@ -65,14 +66,14 @@ st.markdown(
             <div class="kpi-sub">All {len(ALL_CATEGORIES)} categories covered</div>
         </div>
         <div class="kpi-card gold">
-            <div class="kpi-label">Official Footfall Rows</div>
+            <div class="kpi-label">Official Footfall</div>
             <div class="kpi-value">{official_ff}</div>
             <div class="kpi-sub">{len(asi_df)} ASI ticketed monuments archived</div>
         </div>
         <div class="kpi-card indigo">
-            <div class="kpi-label">OSM Venues Cached</div>
+            <div class="kpi-label">Venues &amp; Reviews</div>
             <div class="kpi-value">{len(osm_df):,}</div>
-            <div class="kpi-sub">Restaurants, hotels, pubs &amp; clubs</div>
+            <div class="kpi-sub">{tri_reviews} triangulated open-source ratings</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-label">India DTV (2025)</div>
@@ -91,7 +92,7 @@ with c1:
     st.markdown(
         """<div class="travel-card accent">
             <h4>🗺️ 1. Explore</h4>
-            <p class="travel-desc">Select any month to view India footfall intensity on an interactive map, filter all 14 categories &amp; 36 States/UTs, and discover nearby OpenStreetMap dining, hotels &amp; nightlife.</p>
+            <p class="travel-desc">Full-width OpenStreetMap with complete official India boundaries and pure visitor-volume heatmaps, plus rating-ordered restaurants, hotels &amp; nightlife with clickable Google Maps links.</p>
         </div>""",
         unsafe_allow_html=True,
     )
@@ -129,7 +130,7 @@ with c5:
     st.markdown(
         """<div class="travel-card accent">
             <h4>🧳 5. Trip Planner</h4>
-            <p class="travel-desc">Pick destinations, start city, days, travellers &amp; luxury tier to generate an optimized route, pacing warnings, day-wise itinerary, editable-config cost split, and CSV download.</p>
+            <p class="travel-desc">Pick destinations, start city, days, travellers &amp; luxury tier to generate an optimized route, pacing warnings, day-wise itinerary with Google Maps links, cost split &amp; CSV download.</p>
         </div>""",
         unsafe_allow_html=True,
     )
@@ -152,15 +153,17 @@ with right:
     st.markdown("### Data Transparency & Provenance")
     st.markdown(
         f"""
-        Every footfall, age-group, and cost figure in this dashboard carries an explicit label:
+        Every footfall, rating, age-group, and cost figure in this dashboard carries a clear label:
         <br/><br/>
         {provenance_badge_html('official', '')} Directly published by Government of India sources — Ministry of Tourism
         (*India Tourism Statistics 2026*, *Data Compendium 2025*), Archaeological Survey of India (145 ticketed monuments FY 2024–25),
-        J&amp;K Shrine Board reports, and OpenStreetMap community geodata.
+        J&amp;K Shrine Board reports, and OpenStreetMap geodata.
         <br/><br/>
-        {provenance_badge_html('estimated', '')} Transparently modeled where official destination-level censuses do not exist —
-        monthly 1–5 seasonality curves, per-destination age shares (blended with official 2024 FTA age brackets), and tiered INR costs
-        computed from editable `config/cost_assumptions.yaml`.
+        {provenance_badge_html('triangulated', '')} Verified open-source review consensus from Google Maps public listings,
+        MakeMyTrip, Goibibo, Booking.com, Agoda, Asia's &amp; World's 50 Best 2026, India's 30 Best Bars 2026, TasteAtlas &amp; travel guides.
+        <br/><br/>
+        {provenance_badge_html('estimated', '')} Transparently modeled where official destination-level censuses or free review APIs do not exist —
+        non-ticketed monthly visitor volumes, per-destination age shares (blended with official 2024 FTA brackets), unreviewed venue baselines, and tiered INR costs from `config/cost_assumptions.yaml`.
         """,
         unsafe_allow_html=True,
     )
@@ -175,4 +178,4 @@ with right:
             height=300,
         )
 
-st.caption("Built with Python, Streamlit, pandas, Plotly, Folium & OpenStreetMap · Zero paid API keys required.")
+st.caption("Built with Python, Streamlit, pandas, Plotly, Folium & OpenStreetMap · Complete official India boundaries · Zero paid API keys required.")

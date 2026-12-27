@@ -8,13 +8,13 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
-from src.data_loader import AGE_GROUP_COLS, get_monthly_footfall_col
+from src.data_loader import AGE_GROUP_COLS
 
 COMMON_LAYOUT = dict(
-    paper_bgcolor="rgba(0,0,0,0)",
-    plot_bgcolor="rgba(255,255,255,0.65)",
-    font=dict(family="Inter, sans-serif", color="#1E293B"),
-    margin=dict(l=16, r=16, t=44, b=16),
+    paper_bgcolor="rgba(255,255,255,0.84)",
+    plot_bgcolor="rgba(248,250,252,0.75)",
+    font=dict(family="Inter, sans-serif", color="#0F172A"),
+    margin=dict(l=16, r=16, t=46, b=18),
 )
 
 
@@ -35,41 +35,10 @@ def state_official_tourism_chart(states_df: pd.DataFrame, metric: str = "dtv_202
         title=short_title,
         labels={"scaled": label, "state": ""},
         color="scaled",
-        color_continuous_scale=["#0F6E6E", "#F4A261", "#E05A2B"],
+        color_continuous_scale=["#0F6E6E", "#F4A261", "#D9532F"],
     )
     fig.update_layout(**COMMON_LAYOUT, height=430, coloraxis_showscale=False, title_font_size=15)
     fig.update_traces(hovertemplate="%{y}: <b>%{x:,.2f}</b><extra></extra>")
-    return fig
-
-
-def top_destinations_bar_chart(df: pd.DataFrame, month: str, top_n: int = 12) -> go.Figure:
-    if df.empty:
-        return go.Figure()
-    ff_col = get_monthly_footfall_col(month)
-    work = df.copy()
-    work["official_sort"] = work["annual_visitors_official"].fillna(0)
-    top = work.sort_values([ff_col, "official_sort", "name"], ascending=[False, False, True]).head(top_n).copy()
-    top = top.sort_values([ff_col, "official_sort"], ascending=[True, True])
-    top["label"] = top["name"].str.slice(0, 22) + " (" + top["state"].str.slice(0, 8) + ")"
-
-    fig = px.bar(
-        top,
-        x=ff_col,
-        y="label",
-        orientation="h",
-        color="footfall_status",
-        color_discrete_map={"official": "#16A34A", "estimated": "#F59E0B"},
-        title=f"Top {len(top)} Places in {month} (1–5)",
-        labels={ff_col: "Footfall Level (1–5)", "label": "", "footfall_status": ""},
-        hover_data={"name": True, "state": True, "category": True, "crowd_level": True, "label": False},
-    )
-    fig.update_layout(
-        **COMMON_LAYOUT,
-        height=max(360, 30 * len(top) + 100),
-        xaxis=dict(range=[0, 5.4], dtick=1),
-        title_font_size=15,
-        legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="right", x=1, title_text=""),
-    )
     return fig
 
 
@@ -94,7 +63,7 @@ def official_age_benchmark_chart(official_age_df: pd.DataFrame) -> go.Figure:
         title=f"Official MoT National Benchmark: {yr} Foreign Tourist Arrivals by Age Group (%)",
         labels={"x": "Age Bracket", "y": "Share of FTAs (%)"},
         color=vals,
-        color_continuous_scale=["#0F6E6E", "#E9C46A", "#E05A2B"],
+        color_continuous_scale=["#0F6E6E", "#E9C46A", "#D9532F"],
         text=[f"{v:.1f}%" for v in vals],
     )
     fig.update_traces(textposition="outside")
@@ -175,14 +144,14 @@ def trip_cost_breakdown_chart(cost_breakdown: dict[str, Any]) -> go.Figure:
             name="High Estimate (₹)",
             x=cats,
             y=maxs,
-            marker_color="#E05A2B",
+            marker_color="#D9532F",
             hovertemplate="%{x} Max: <b>₹%{y:,.0f}</b><extra></extra>",
         )
     )
     fig.update_layout(
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(255,255,255,0.65)",
-        font=dict(family="Inter, sans-serif", color="#1E293B"),
+        paper_bgcolor="rgba(255,255,255,0.84)",
+        plot_bgcolor="rgba(248,250,252,0.75)",
+        font=dict(family="Inter, sans-serif", color="#0F172A"),
         margin=dict(l=16, r=16, t=48, b=52),
         barmode="group",
         title="Cost Range by Bucket (Total INR)",

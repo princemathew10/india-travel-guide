@@ -119,3 +119,65 @@ def test_official_india_geojson_covers_complete_jk_ladakh_and_36_states() -> Non
     arun = by_state["Arunachal Pradesh"]
     assert ladakh[1] >= 37.0 and ladakh[2] <= 73.0 and ladakh[3] >= 80.0
     assert arun[3] >= 97.3
+
+
+def test_visitor_counts_and_triangulated_ratings_valid() -> None:
+    df = load_destinations()
+    osm_df = load_osm_pois()
+
+    assert "annual_visitors_est" in df.columns
+    assert (df["annual_visitors_est"] > 0).all()
+    for m in MONTHS:
+        vcol = f"visitors_{m.lower()}"
+        assert vcol in df.columns
+        assert (df[vcol] > 0).all()
+
+    assert (df["rating_score"].between(1.0, 5.0)).all()
+    assert set(df["rating_status"].unique()).issubset({"triangulated", "estimated"})
+    assert (osm_df["rating_score"].between(1.0, 5.0)).all()
+    assert int((osm_df["rating_status"] == "triangulated").sum()) >= 50
+
+
+def test_no_osm_ids_leaked_in_user_facing_descriptions() -> None:
+    df = load_destinations()
+    for col in ("description", "footfall_source", "geo_source"):
+        leaked = df[col].astype(str).str.contains(r"OSM ID|node/|way/", case=False, regex=True).sum()
+        assert leaked == 0, f"Found {leaked} leaked OSM ID string(s) in {col}"
+
+
+def test_nearby_venues_sorted_by_rating_descending() -> None:
+    from src.osm_client import get_nearby_osm_pois
+
+    osm_df = load_osm_pois()
+    # Near Taj Mahal, Agra
+    near = get_nearby_osm_pois(27.1751, 78.0421, osm_df, radius_km=25.0, limit=20)
+    assert not near.empty
+    assert near["rating_score"].is_monotonic_decreasing
+    # Highest-rated Agra hotel/restaurant should appear at the very top
+    assert float(near.iloc[0]["rating_score"]) >= 4.7
+
+
+def test_default_maps_use_osm_and_official_boundaries_without_clusters_by_default() -> None:
+    from src.ui.maps import build_explore_map, build_vibe_map
+    from src.vibe_matcher import match_vibes
+
+    df = load_destinations()
+    exp_map = build_explore_map(df, "Nov")
+    exp_html = exp_map.get_root().render()
+    assert "India Official Boundaries (36 States/UTs)" in exp_html
+    assert "OpenStreetMap (Streets)" in exp_html
+    assert "Nov Footfall Heatmap" in exp_html
+    assert "Places (Clustered)" in exp_html
+    assert "google.com/maps/search/" in exp_html
+    # OpenStreetMap is checked by default; Places (Clustered) is unchecked by default
+    osm_layer = [c for c in exp_map._children.values() if getattr(c, "layer_name", "") == "OpenStreetMap (Streets)"]
+    cluster_layer = [c for c in exp_map._children.values() if getattr(c, "layer_name", "") == "Places (Clustered)"]
+    assert osm_layer and osm_layer[0].show is True
+    assert cluster_layer and cluster_layer[0].show is False
+
+    vibe_df = match_vibes(df, {"atmosphere": ["Calm"]}, month="Nov", top_n=10)
+    vibe_map = build_vibe_map(vibe_df)
+    vibe_osm = [c for c in vibe_map._children.values() if getattr(c, "layer_name", "") == "OpenStreetMap (Streets)"]
+    assert vibe_osm and vibe_osm[0].show is True
+    assert "India Official Boundaries (36 States/UTs)" in vibe_map.get_root().render()
+

@@ -394,10 +394,30 @@ def build_itinerary(
             )
 
             nearby_txt = "Use Explore page for nearby venues"
+            nearby_venues: list[dict[str, Any]] = []
             if osm_df is not None and not osm_df.empty:
-                near = get_nearby_osm_pois(float(stop["latitude"]), float(stop["longitude"]), osm_df, radius_km=20.0, limit=3)
+                near = get_nearby_osm_pois(
+                    float(stop["latitude"]),
+                    float(stop["longitude"]),
+                    osm_df,
+                    radius_km=20.0,
+                    limit=3,
+                    sort_by="rating",
+                )
                 if not near.empty:
-                    nearby_txt = ", ".join(f"{r['name']} ({r['category']})" for _, r in near.iterrows())
+                    parts = []
+                    for _, nr in near.iterrows():
+                        r_val = float(nr.get("rating_score", 3.7) or 3.7)
+                        parts.append(f"{nr['name']} ({nr['category']}, ⭐{r_val:.1f})")
+                        nearby_venues.append({
+                            "name": str(nr["name"]),
+                            "state": str(nr.get("state") or stop["state"]),
+                            "category": str(nr["category"]),
+                            "rating_score": r_val,
+                            "latitude": float(nr["latitude"]),
+                            "longitude": float(nr["longitude"]),
+                        })
+                    nearby_txt = ", ".join(parts)
 
             if leg and leg["distance_km"] > 25:
                 day_type = "Transit + Explore" if leg["needs_transit_day"] else "Travel + Sightseeing"
@@ -418,12 +438,15 @@ def build_itinerary(
                 "day": d,
                 "stop_name": str(stop["name"]),
                 "state": str(stop["state"]),
+                "stop_lat": float(stop["latitude"]),
+                "stop_lon": float(stop["longitude"]),
                 "day_type": day_type,
                 "morning": morning,
                 "afternoon": afternoon,
                 "evening": evening,
                 "crowd_advisory": crowd_adv,
                 "nearby_food_stay": nearby_txt,
+                "nearby_venues": nearby_venues,
                 "provenance_note": prov,
             })
 

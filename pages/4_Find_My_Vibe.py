@@ -2,13 +2,22 @@
 
 from __future__ import annotations
 
+import html
+
 import streamlit as st
 from streamlit_folium import st_folium
 
 from src.config_loader import format_inr
 from src.data_loader import MONTHS, load_destinations
 from src.ui.maps import build_vibe_map
-from src.ui.styles import inject_global_css, provenance_badge_html, render_hero, tag_chips_html
+from src.ui.styles import (
+    google_maps_link_html,
+    google_maps_url,
+    inject_global_css,
+    provenance_badge_html,
+    rating_pill_html,
+    render_hero,
+)
 from src.vibe_matcher import VIBE_OPTIONS, match_vibes
 
 st.set_page_config(page_title="Find My Vibe · India Travel Guide", page_icon="✨", layout="wide")
@@ -24,7 +33,7 @@ df = _load()
 
 render_hero(
     "Find My Vibe",
-    "Combine atmosphere, crowd preference, terrain, style, energy, travel group, interests, weather, budget & accessibility to rank your best-matched Indian places on the map.",
+    "Combine atmosphere, crowd preference, terrain, style, energy, travel group, interests, weather, budget & accessibility to rank your best-matched Indian places on OpenStreetMap with official India boundaries.",
 )
 
 with st.expander("🎛️ Choose Your Travel Vibes", expanded=True):
@@ -44,7 +53,7 @@ with st.expander("🎛️ Choose Your Travel Vibes", expanded=True):
     budget = r3c1.multiselect("Budget Tier", VIBE_OPTIONS["budget"])
     accessibility = r3c2.multiselect("Accessibility", VIBE_OPTIONS["accessibility"])
     month_choice = r3c3.selectbox("Travel Month (optional)", ["Any"] + MONTHS, index=11)
-    include_venues = r3c4.checkbox("Include OSM restaurants, hotels & nightlife", value=True)
+    include_venues = r3c4.checkbox("Include restaurants, hotels & nightlife", value=True)
 
 preferences = {
     "atmosphere": atmosphere,
@@ -77,7 +86,7 @@ st.markdown(
         <div class="kpi-card teal">
             <div class="kpi-label">Top Match Score</div>
             <div class="kpi-value">{top_score:.0f}%</div>
-            <div class="kpi-sub">{ranked.iloc[0]['name'] if not ranked.empty else '—'}</div>
+            <div class="kpi-sub">{html.escape(str(ranked.iloc[0]['name'])) if not ranked.empty else '—'}</div>
         </div>
         <div class="kpi-card gold">
             <div class="kpi-label">Strong Matches (≥75%)</div>
@@ -93,7 +102,7 @@ map_col, list_col = st.columns([1.2, 1.0])
 with map_col:
     st.subheader("Ranked Vibe Matches Map")
     st_folium(build_vibe_map(ranked), height=540, width=None, use_container_width=True, returned_objects=[])
-    st.caption("Marker colours: emerald ≥80% · teal 60–79% · amber 40–59% · slate <40%.")
+    st.caption("OpenStreetMap streets + official India boundaries. Marker colours: emerald ≥80% · teal 60–79% · amber 40–59% · slate <40%.")
 
 with list_col:
     st.subheader("Top Ranked Matches")
@@ -102,19 +111,44 @@ with list_col:
             provenance_badge_html(r["footfall_status"], "Footfall", str(r["footfall_source"]))
             + provenance_badge_html(r["cost_status"], "Cost", str(r["cost_source"]))
         )
+        r_pill = rating_pill_html(
+            r.get("rating_score"),
+            int(r.get("review_count", 0) or 0),
+            str(r.get("rating_status", "estimated")),
+            str(r.get("rating_source", "")),
+        )
+        gmaps_btn = google_maps_link_html(str(r["name"]), str(r["state"]))
         sc = float(r["match_score"])
         st.markdown(
             f"""
             <div class="travel-card {'accent' if sc >= 80 else ''}">
-                <h4>#{rank_i} {r['name']} <span class="score-pill" style="float:right;">{sc:.0f}%</span></h4>
-                <div class="travel-meta">{r['state']} · {str(r['category']).title()} · {r['weather_profile']} · {r['accessibility']} access · Mid: {format_inr(r['cost_mid_range'])}/day</div>
-                <div class="travel-desc"><b>Matched:</b> {r['matched_traits'] or '—'} <br/><span style="color:#64748B;font-size:0.82rem;">{r['score_summary']}</span></div>
-                <div>{badges}</div>
+                <h4>#{rank_i} {html.escape(str(r['name']))} <span class="score-pill" style="float:right;">{sc:.0f}%</span></h4>
+                <div class="travel-meta">{html.escape(str(r['state']))} · {html.escape(str(r['category']).title())} · {r_pill} · {html.escape(str(r['weather_profile']))} · Mid: {format_inr(r['cost_mid_range'])}/day</div>
+                <div class="travel-desc"><b>Matched:</b> {html.escape(str(r['matched_traits'] or '—'))} <br/><span style="color:#64748B;font-size:0.82rem;">{html.escape(str(r['score_summary']))}</span></div>
+                <div class="card-actions">
+                    <div>{badges}</div>
+                    {gmaps_btn}
+                </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
 with st.expander("See full ranked table (Top 30)"):
-    show_cols = ["name", "state", "category", "match_score", "score_summary", "matched_traits", "crowd_level", "cost_budget", "cost_mid_range", "footfall_status", "cost_status"]
-    st.dataframe(ranked[show_cols], use_container_width=True, hide_index=True)
+    tbl = ranked.copy()
+    tbl["gmaps_url"] = [google_maps_url(str(r["name"]), str(r["state"])) for _, r in tbl.iterrows()]
+    show_cols = [
+        "name", "state", "category", "match_score", "rating_score",
+        "score_summary", "matched_traits", "crowd_level", "cost_mid_range", "gmaps_url",
+    ]
+    st.dataframe(
+        tbl[show_cols],
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "rating_score": st.column_config.NumberColumn("Rating ⭐", format="%.1f"),
+            "match_score": st.column_config.NumberColumn("Match %", format="%.1f"),
+            "cost_mid_range": st.column_config.NumberColumn("Mid/day (₹)", format="₹%d"),
+            "gmaps_url": st.column_config.LinkColumn("Google Maps", display_text="Maps ↗"),
+        },
+    )
