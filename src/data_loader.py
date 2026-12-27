@@ -37,11 +37,11 @@ OSM_VENUE_CATEGORIES = ["restaurants", "hotels", "pubs", "clubs"]
 ALL_CATEGORIES = DESTINATION_CATEGORIES + OSM_VENUE_CATEGORIES
 
 AGE_GROUP_COLS: dict[str, str] = {
-    "18-25": "age_18_25",
-    "26-35": "age_26_35",
-    "36-50": "age_36_50",
-    "51+": "age_51_plus",
-    "Families": "age_families",
+    "Gen Z": "age_18_25",
+    "Millennials": "age_26_35",
+    "Gen X": "age_36_50",
+    "Boomers & Seniors": "age_51_plus",
+    "Families & Kids": "age_families",
 }
 AGE_GROUP_LABELS = list(AGE_GROUP_COLS.keys())
 
@@ -83,6 +83,23 @@ def format_visitors(count: int | float | None) -> str:
         return f"{val / 1_000_000:.2f}M"
     if val >= 1_000:
         return f"{val / 1_000:.0f}K" if val >= 10_000 else f"{val / 1_000:.1f}K"
+    return f"{int(round(val)):,}"
+
+
+def format_indian_compact(count: int | float | None) -> str:
+    """Format visitor counts using Indian compact units (L = lakh, Cr = crore)."""
+    if count is None or (isinstance(count, float) and math.isnan(count)):
+        return "—"
+    val = float(count)
+    if val >= 10_000_000:
+        cr = val / 10_000_000
+        return f"{cr:.1f} Cr" if cr < 100 else f"{cr:.0f} Cr"
+    if val >= 100_000:
+        lakh = val / 100_000
+        return f"{lakh:.1f}L" if lakh < 100 else f"{lakh:.0f}L"
+    if val >= 1_000:
+        k = val / 1_000
+        return f"{k:.1f}K" if k < 10 else f"{k:.0f}K"
     return f"{int(round(val)):,}"
 
 
@@ -134,6 +151,15 @@ def load_destinations() -> pd.DataFrame:
         df["rating_score"] = pd.to_numeric(df["rating_score"], errors="coerce")
     if "review_count" in df.columns:
         df["review_count"] = pd.to_numeric(df["review_count"], errors="coerce").fillna(0).astype(int)
+    if "is_insta_trending" in df.columns:
+        df["is_insta_trending"] = df["is_insta_trending"].fillna(False).astype(bool)
+    else:
+        df["is_insta_trending"] = False
+    for col in ("insta_vibe_hook", "insta_reel_spot", "best_time_of_day", "least_crowded_time"):
+        if col in df.columns:
+            df[col] = df[col].fillna("").astype(str)
+        else:
+            df[col] = ""
     return df
 
 

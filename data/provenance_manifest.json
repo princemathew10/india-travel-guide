@@ -1,32 +1,34 @@
 {
-  "generated_at_utc": "2026-12-27T04:33:30.443409+00:00",
+  "generated_at_utc": "2026-12-27T08:23:29.995408+00:00",
   "dataset_summary": {
-    "total_places": 643,
-    "travel_destinations": 391,
-    "venues_promoted": 252,
-    "osm_pois_cached_total": 1212,
-    "triangulated_ratings_in_pois": 124,
-    "triangulated_ratings_in_places": 130,
+    "total_places": 734,
+    "travel_destinations": 484,
+    "venues_promoted": 250,
+    "osm_pois_cached_total": 1206,
+    "triangulated_ratings_in_pois": 136,
+    "triangulated_ratings_in_places": 144,
+    "insta_trending_count": 32,
+    "min_places_per_state": 8,
     "states_and_uts_covered": 36,
     "categories_covered": 14,
     "by_category": {
+      "heritage and monuments": 105,
       "restaurants": 100,
-      "heritage and monuments": 91,
       "hotels": 75,
+      "offbeat": 61,
       "pubs": 60,
-      "wildlife": 47,
-      "offbeat": 46,
-      "festivals": 43,
-      "religious": 40,
-      "nature": 35,
-      "mountains": 34,
-      "beaches": 27,
-      "adventure": 23,
-      "clubs": 17,
+      "wildlife": 57,
+      "nature": 57,
+      "religious": 49,
+      "festivals": 44,
+      "mountains": 44,
+      "adventure": 32,
+      "beaches": 30,
+      "clubs": 15,
       "deserts": 5
     },
     "official_footfall_records": 68,
-    "estimated_footfall_records": 575,
+    "estimated_footfall_records": 666,
     "asi_monuments_linked": 66
   },
   "official_sources": [
@@ -52,7 +54,7 @@
     },
     {
       "name": "OpenStreetMap & Survey of India-aligned Boundaries",
-      "coverage": "Named Indian restaurants, hotels/resorts, pubs/bars, nightclubs (ODbL) + complete 36 State/UT boundary GeoJSON",
+      "coverage": "Active named Indian restaurants, hotels/resorts, pubs/bars, nightclubs (ODbL; permanently closed/sealed venues filtered) + complete 36 State/UT boundary GeoJSON",
       "status": "official (community-mapped geospatial records, ODbL)",
       "reference_url": "https://www.openstreetmap.org/copyright",
       "fetch_meta": {
@@ -71,7 +73,7 @@
     },
     {
       "name": "Open-Source Review & Award Triangulation",
-      "coverage": "124 verified hospitality/nightlife venues + 6 major landmarks from Google Maps public reviews, MakeMyTrip, Goibibo, Booking.com, Agoda, Asia's/World's 50 Best 2026, India's 30 Best Bars 2026, TasteAtlas & travel guides",
+      "coverage": "136 verified active hospitality/nightlife venues + 8 major landmarks from Google Maps public reviews, MakeMyTrip, Goibibo, Booking.com, Agoda, Asia's/World's 50 Best 2026, India's 30 Best Bars 2026, TasteAtlas & travel guides",
       "status": "triangulated (public open-source review consensus)",
       "reference_url": "https://www.theworlds50best.com/"
     }
@@ -79,7 +81,9 @@
   "estimation_methods": {
     "monthly_visitors": "Official annual visitor counts (ASI / Shrine Board) are split across months proportionally to regional IMD climate seasonality curves. For non-ticketed sites, annual visitors are transparently allocated from State/UT MoT 2025 totals weighted by popularity tier and clamped to realistic tier ranges.",
     "monthly_footfall_1_to_5": "For non-ticketed sites, annual popularity tier is triangulated from MoT ITS 2026 state DTV baseline and modulated by regional IMD climate seasonality curves.",
-    "review_rating_scores": "124 hospitality/nightlife venues and 6 landmarks use verified open-source ratings (rating_status='triangulated'). Unreviewed OSM venues and remaining destinations receive transparent baseline scores labelled rating_status='estimated' with zero fabricated Google/TripAdvisor counts.",
+    "review_rating_scores": "136 hospitality/nightlife venues and 8 landmarks use verified open-source ratings (rating_status='triangulated'). Unreviewed OSM venues and remaining destinations receive transparent baseline scores labelled rating_status='estimated' with zero fabricated Google/TripAdvisor counts.",
+    "instagram_trending_and_timings": "32 Instagram-trending spots are curated qualitatively for reel/photo appeal without fabricating live post counts. Best-time-of-day and least-crowded windows combine landmark-specific advisories with category visiting patterns.",
+    "predictive_congestion_forecast": "Hourly & 7-day congestion forecasts in src/congestion.py model seasonality, category hourly curves, weekends, Indian public holidays, and optional Open-Meteo weather (zero paid telemetry APIs; always labeled 'Modeled Forecast').",
     "age_group_shares": "Government agencies do not publish destination-level age demographics. Category-level demographic priors are blended (85/15) with official MoT 2024 national FTA age brackets and always labeled 'estimated'.",
     "daily_cost_by_luxury": "Computed deterministically from editable config/cost_assumptions.yaml using city-tier multipliers and official ASI entry ticket fees (INR 40 Indian / INR 600 Foreign) where applicable."
   },
@@ -87,7 +91,8 @@
     "Uttar Pradesh's 2025 domestic total (155.74 crore) includes the historic Maha Kumbh Mela surge at Prayagraj.",
     "Domestic Tourist Visits (DTV) count visits per State/UT, not unique travellers.",
     "Destination-level age profiles and non-ticketed monthly visitor counts are estimates rather than ticket-counter censuses.",
-    "Review ratings for unreviewed OSM venues use metadata-based baselines ('estimated') because no paid Google Places or TripAdvisor API keys are used.",
-    "OpenStreetMap hospitality/nightlife coverage is denser in metros and popular hubs than in remote districts."
+    "Live cellular/foot-traffic congestion requires paid APIs; the app provides a transparent modeled forecast plus direct Google Maps links to check live busyness.",
+    "Permanently closed/sealed venues flagged during audit (e.g., GCZMA-sealed Curlies Anjuna, Club Westend, The Finch, FashionTV) and non-venue OSM spam are removed; verify operating hours locally before travel.",
+    "Review ratings for unreviewed OSM venues use metadata-based baselines ('estimated') because no paid Google Places or TripAdvisor API keys are used."
   ]
 }

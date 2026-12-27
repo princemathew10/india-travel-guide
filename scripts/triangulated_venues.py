@@ -62,6 +62,16 @@ LANDMARK_RATINGS: dict[str, dict[str, Any]] = {
         "review_count": 15011,
         "rating_source": "Google Maps public reviews (Gangaur Ghat & Lake Pichola waterfront)",
     },
+    "Hawa Mahal & Pink City, Jaipur": {
+        "rating_score": 4.5,
+        "review_count": 171550,
+        "rating_source": "Google Maps public reviews (Hawa Mahal)",
+    },
+    "Tirthan Valley & Jibhi": {
+        "rating_score": 4.5,
+        "review_count": 6691,
+        "rating_source": "Google Maps public reviews (Jibhi Waterfall & valley)",
+    },
 }
 
 # Verified open-source hospitality & nightlife records across India (no fabricated ratings)
@@ -877,13 +887,6 @@ TRIANGULATED_VENUES: list[dict[str, Any]] = [
         "review_highlights": "Linking Road retro cocktail lounge blending comfort food and upbeat weekends.",
     },
     {
-        "name": "Curlies Beach Shack (Anjuna)", "category": "pubs", "state": "Goa", "hub_city": "Anjuna",
-        "latitude": 15.5736, "longitude": 73.7406, "cuisine_or_type": "Beachfront Shack & Bar",
-        "rating_score": 4.1, "review_count": 35641,
-        "rating_source": "Google Maps & Wanderlog consensus",
-        "review_highlights": "Storied Anjuna beachfront deck celebrated for sunset drinks and bohemian vibes.",
-    },
-    {
         "name": "Olypub (Park Street)", "category": "pubs", "state": "West Bengal", "hub_city": "Kolkata",
         "latitude": 22.5535, "longitude": 88.3519, "cuisine_or_type": "Heritage Pub",
         "rating_score": 4.1, "review_count": 11180,
@@ -955,9 +958,136 @@ TRIANGULATED_VENUES: list[dict[str, Any]] = [
         "rating_source": "Google Maps & 8club",
         "review_highlights": "Global boutique club brand at Grand Hyatt known for late-night hip-hop sets.",
     },
+    # ────────────────────────── ACTIVE GOA NIGHTLIFE (REPLACEMENTS) ──────────────────────────
+    {
+        "name": "Hill Top Goa (Vagator)", "category": "clubs", "state": "Goa", "hub_city": "Vagator",
+        "latitude": 15.5968, "longitude": 73.7431, "cuisine_or_type": "Open-Air Psytrance Club",
+        "rating_score": 4.5, "review_count": 6908,
+        "rating_source": "Google Maps & StayVista 2026 nightlife guide",
+        "review_highlights": "Legendary Vagator hilltop open-air dance arena famed for Sunday sunset sessions.",
+    },
+    {
+        "name": "Shiva Valley (Anjuna)", "category": "pubs", "state": "Goa", "hub_city": "Anjuna",
+        "latitude": 15.5734, "longitude": 73.7408, "cuisine_or_type": "Beachfront Shack & Sunset Bar",
+        "rating_score": 4.2, "review_count": 3573,
+        "rating_source": "Google Maps public reviews",
+        "review_highlights": "Iconic South Anjuna beachfront shack hosting sunset gatherings and Tuesday trance nights.",
+    },
+    # ────────────────────────── SPARSE-REGION VERIFIED HOSPITALITY ──────────────────────────
+    {
+        "name": "City Hut Family Dhaba", "category": "restaurants", "state": "Meghalaya", "hub_city": "Shillong",
+        "latitude": 25.5778, "longitude": 91.8832, "cuisine_or_type": "North Indian & Khasi-Friendly Dhaba",
+        "rating_score": 4.4, "review_count": 11653,
+        "rating_source": "Google Maps public reviews",
+        "review_highlights": "Shillong's perennial Police Bazar favourite for warm hospitality and hearty family meals.",
+    },
+    {
+        "name": "Jiva Veg Restaurant", "category": "restaurants", "state": "Meghalaya", "hub_city": "Nongpoh",
+        "latitude": 25.9016, "longitude": 91.8780, "cuisine_or_type": "Pure Vegetarian Highway Stop",
+        "rating_score": 4.5, "review_count": 14463,
+        "rating_source": "Google Maps public reviews",
+        "review_highlights": "Popular Guwahati–Shillong highway dining stop loved for South and North Indian plates.",
+    },
+    {
+        "name": "Eden Restaurant", "category": "restaurants", "state": "Meghalaya", "hub_city": "Shillong",
+        "latitude": 25.5761, "longitude": 91.8825, "cuisine_or_type": "Multi-Cuisine & Local Cafe",
+        "rating_score": 4.4, "review_count": 1364,
+        "rating_source": "Google Maps public reviews",
+        "review_highlights": "Well-loved Shillong eatery serving Indian, Asian and Khasi-inspired comfort dishes.",
+    },
+    {
+        "name": "Kim Pou Chinese Banquet", "category": "restaurants", "state": "Meghalaya", "hub_city": "Shillong",
+        "latitude": 25.5770, "longitude": 91.8822, "cuisine_or_type": "Chinese & Pan-Asian",
+        "rating_score": 4.3, "review_count": 2080,
+        "rating_source": "Google Maps public reviews",
+        "review_highlights": "Go-to Police Bazar dining room for generous noodles, momos and Chinese banquets.",
+    },
+    {
+        "name": "Glass House - Grill & Bar", "category": "pubs", "state": "Meghalaya", "hub_city": "Shillong",
+        "latitude": 25.5767, "longitude": 91.8819, "cuisine_or_type": "Grill & Lounge Bar",
+        "rating_score": 4.0, "review_count": 664,
+        "rating_source": "Google Maps public reviews",
+        "review_highlights": "Central Shillong lounge offering grills, cocktails and live evening ambience.",
+    },
+    {
+        "name": "Vivanta Bhubaneswar, DN Square", "category": "hotels", "state": "Odisha", "hub_city": "Bhubaneswar",
+        "latitude": 20.2465, "longitude": 85.7640, "cuisine_or_type": "5-Star Contemporary Hotel",
+        "rating_score": 4.6, "review_count": 1714,
+        "rating_source": "MakeMyTrip guest ratings",
+        "review_highlights": "Modern IHCL hotel in Bhubaneswar noted for dining, pool and attentive service.",
+    },
+    {
+        "name": "Shakti Heritage Inn", "category": "hotels", "state": "Odisha", "hub_city": "Bhubaneswar",
+        "latitude": 20.2580, "longitude": 85.8260, "cuisine_or_type": "Boutique Heritage Hotel",
+        "rating_score": 4.3, "review_count": 384,
+        "rating_source": "MakeMyTrip guest ratings",
+        "review_highlights": "Clean, centrally placed Bhubaneswar stay favoured by temple-circuit travellers.",
+    },
+    {
+        "name": "Hotel Marigold", "category": "hotels", "state": "Odisha", "hub_city": "Bhubaneswar",
+        "latitude": 20.2550, "longitude": 85.8210, "cuisine_or_type": "Mid-Range City Hotel",
+        "rating_score": 4.0, "review_count": 3936,
+        "rating_source": "MakeMyTrip guest ratings",
+        "review_highlights": "Value-forward business and family hotel convenient to Bhubaneswar's cultural landmarks.",
+    },
+    {
+        "name": "Afraa, Patna", "category": "restaurants", "state": "Bihar", "hub_city": "Patna",
+        "latitude": 25.6110, "longitude": 85.1415, "cuisine_or_type": "Contemporary Lounge & Dining",
+        "rating_score": 4.5, "review_count": 0,
+        "rating_source": "District dining listings (verified active)",
+        "review_highlights": "Stylish Patna multi-cuisine dining room popular with groups and evening diners.",
+    },
+    {
+        "name": "Mendoz, Patna", "category": "restaurants", "state": "Bihar", "hub_city": "Patna",
+        "latitude": 25.5990, "longitude": 85.1610, "cuisine_or_type": "Casual Global & Cafe",
+        "rating_score": 4.5, "review_count": 0,
+        "rating_source": "District dining listings (verified active)",
+        "review_highlights": "Upbeat Patna cafe-restaurant known for global comfort plates and youthful crowd.",
+    },
+    {
+        "name": "Bihar Se - By the Panache", "category": "restaurants", "state": "Bihar", "hub_city": "Patna",
+        "latitude": 25.6122, "longitude": 85.1422, "cuisine_or_type": "Regional Bihari Heritage Dining",
+        "rating_score": 4.3, "review_count": 0,
+        "rating_source": "District dining listings (verified active)",
+        "review_highlights": "Upscale restaurant near Gandhi Maidan spotlighting authentic Bihari delicacies.",
+    },
 ]
 
 _NON_LATIN_RE = re.compile(r"[^\x00-\x7F\u00C0-\u024F\u2010-\u2027₹]")
+
+# Closed / legally sealed venues and non-venue OSM spam verified during audit
+CLOSED_OR_SEALED_SUBSTRINGS = (
+    "curlies",
+    "uv bar",
+    "antares",
+    "boho box",
+    "tryst",
+    "play - the lounge",
+    "hong kong club",
+    "the finch",
+    "club westend",
+    "fashiontv",
+    "camy",
+)
+JUNK_NON_VENUE_EXACT = {
+    "gwaltoli",
+    "tomar dairy",
+    "rupesh nagar farm",
+    "prakash lok",
+    "one horizon center",
+    "ravi",
+    "lassi",
+    "laiq",
+    "haryana mewat",
+    "jyoti",
+    "private bar",
+    "bar club",
+    "only bar in mandu",
+    "mini thaymal",
+    "sp road secunderabad pub",
+    "connect - nightclub",
+}
+CLOSED_TAG_RE = re.compile(r"\b(?:disused|abandoned|permanently\s+closed|closed\s*=\s*yes)\b", re.IGNORECASE)
 
 
 def _norm_key(name: str, state: str) -> tuple[str, str]:
@@ -1000,6 +1130,21 @@ def _clean_osm_name(name: Any) -> bool:
     return True
 
 
+def _is_active_clean_venue(name: Any, osm_tags: Any) -> bool:
+    """Exclude permanently closed/sealed venues and non-venue OSM noise (keeps normal PH-closed hours)."""
+    if not _clean_osm_name(name):
+        return False
+    low = str(name).strip().lower()
+    if low in JUNK_NON_VENUE_EXACT:
+        return False
+    if any(tok in low for tok in CLOSED_OR_SEALED_SUBSTRINGS):
+        return False
+    tags_str = str(osm_tags or "")
+    if CLOSED_TAG_RE.search(tags_str):
+        return False
+    return True
+
+
 def main() -> None:
     # 1. Write standalone triangulated reviews CSV (venues + landmark records)
     tri_rows = []
@@ -1019,8 +1164,15 @@ def main() -> None:
     # 2. Load & merge cleanly into data/osm_pois.csv
     osm_path = DATA_DIR / "osm_pois.csv"
     osm_df = pd.read_csv(osm_path)
-    # Filter out corrupted mixed-script junk names if any
-    osm_df = osm_df[osm_df["name"].apply(_clean_osm_name)].copy().reset_index(drop=True)
+    before_n = len(osm_df)
+    # Filter out corrupted, permanently closed/sealed, and non-venue junk names
+    keep_mask = [
+        _is_active_clean_venue(n, t)
+        for n, t in zip(osm_df["name"], osm_df.get("osm_tags", pd.Series("", index=osm_df.index)))
+    ]
+    osm_df = osm_df[keep_mask].copy().reset_index(drop=True)
+    removed_n = before_n - len(osm_df)
+    print(f"Filtered out {removed_n} closed/sealed/non-venue OSM rows")
 
     # Reset rating columns cleanly on idempotent reruns
     for col in ("rating_score", "review_count", "rating_status", "rating_source", "review_highlights"):

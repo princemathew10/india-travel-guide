@@ -37,10 +37,280 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 from destinations_part1 import DESTINATIONS_PART1  # noqa: E402
 from destinations_part2 import DESTINATIONS_PART2  # noqa: E402
 from destinations_part3 import DESTINATIONS_PART3  # noqa: E402
+from destinations_part4 import DESTINATIONS_PART4  # noqa: E402
 from triangulated_venues import LANDMARK_RATINGS  # noqa: E402
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 MONTH_INDEX = {m: i for i, m in enumerate(MONTHS)}
+
+# Curated Instagram-trending destinations (matched verbatim to destinations.csv)
+# Based on public travel reel & photography popularity; never fabricates live post counts.
+INSTAGRAM_TRENDING: dict[str, dict[str, str]] = {
+    "Taj Mahal": {
+        "hook": "Pink dawn glow reflected along the central Charbagh pool before the crowds roll in.",
+        "spot": "Diana Bench & Mehtab Bagh riverfront at sunset",
+    },
+    "Varanasi Ghats": {
+        "hook": "Golden sunrise wooden boats drifting past ochre facades and fiery Ganga Aarti nights.",
+        "spot": "Dashashwamedh Ghat (aarti) & Assi Ghat dawn rowboat",
+    },
+    "Amber Fort, Jaipur": {
+        "hook": "Sweeping zigzag ramparts, mirror-mosaic halls, and Aravalli golden-hour silhouettes.",
+        "spot": "Panna Meena ka Kund stepwell & Sheesh Mahal courtyard",
+    },
+    "Hawa Mahal & Pink City, Jaipur": {
+        "hook": "Honeycomb coral facade glowing across Jaipur's buzzing old-city rooftop cafes.",
+        "spot": "Tattoo Cafe / Wind View rooftop opposite the palace",
+    },
+    "Jaisalmer Golden Fort & Sam Dunes": {
+        "hook": "Honey-sandstone bastions meeting warm desert sunsets and stargazing dunes.",
+        "spot": "Sam Sand Dunes ridge & Bada Bagh cenotaphs",
+    },
+    "Udaipur Lake Pichola & City Palace": {
+        "hook": "White marble palaces shimmering on blue lake water with dreamy sunset rooftops.",
+        "spot": "Ambrai Ghat across from City Palace & Lake Palace",
+    },
+    "Mehrangarh Fort, Jodhpur": {
+        "hook": "Dramatic cliff-edge citadel towering over the electric-blue lanes of old Jodhpur.",
+        "spot": "Chamunda Mataji rampart & Toorji Ka Jhalra stepwell",
+    },
+    "Chand Baori Stepwell, Abhaneri": {
+        "hook": "Hypnotic Escher-like symmetry of 3,500 sandstone steps descending 13 storeys.",
+        "spot": "Upper veranda corner looking diagonally down",
+    },
+    "Spiti Valley (Kaza & Key Monastery)": {
+        "hook": "Stark Martian cliffs, turquoise alpine lakes, and whitewashed monasteries in thin air.",
+        "spot": "Key Monastery ridge bend & Chicham Bridge",
+    },
+    "Bir Billing": {
+        "hook": "Rainbow paragliders launching into Himalayan sunsets above Tibetan stupa towns.",
+        "spot": "Billing takeoff ridge & Sunset Cafe landing site",
+    },
+    "Tirthan Valley & Jibhi": {
+        "hook": "A-frame timber cottages, emerald pine streams, and misty waterfall trails.",
+        "spot": "Jibhi Waterfall wooden bridge & Mini Thailand pool",
+    },
+    "Rishikesh": {
+        "hook": "Turquoise Ganga rapids, cliffside cafe culture, and soulful twilight river aarti.",
+        "spot": "Triveni Ghat aarti & Beatles Ashram mural halls",
+    },
+    "Srinagar (Dal Lake & Mughal Gardens)": {
+        "hook": "Pastel shikara rides past floating lotus gardens and snow-dusted Zabarwan peaks.",
+        "spot": "Nigeen & Dal Lake sunrise floating flower market",
+    },
+    "Pangong Tso": {
+        "hook": "Surreal electric-blue Himalayan lake shifting shades under crisp high-altitude skies.",
+        "spot": "Spangmik shoreline bends on early clear mornings",
+    },
+    "Golden Temple (Sri Harmandir Sahib)": {
+        "hook": "Gilded sanctum mirrored in serene sacred waters under starry blue-hour skies.",
+        "spot": "Darshani Deori archway & Parikrama marble reflection",
+    },
+    "Rann of Kutch (White Desert)": {
+        "hook": "Endless chalk-white salt flats turning cotton-candy pink at full-moon dusk.",
+        "spot": "Dhordo salt horizon at sunset & Road to Heaven",
+    },
+    "Fontainhas Latin Quarter, Panaji": {
+        "hook": "Pastel Portuguese villas, tiled plaques, and bougainvillea-draped heritage alleys.",
+        "spot": "St. Sebastian Chapel lane & Old Quarter bakery corner",
+    },
+    "Hampi Group of Monuments": {
+        "hook": "Otherworldly boulder hills studded with ruined stone chariots and fiery sunsets.",
+        "spot": "Matanga Hill sunrise & Vittala Temple Stone Chariot",
+    },
+    "Alleppey (Alappuzha) Backwaters": {
+        "hook": "Palm-fringed emerald canals drifting past paddy islands on wooden kettuvallams.",
+        "spot": "Upper houseboat deck through Kuttanad canals",
+    },
+    "Munnar Tea Hills": {
+        "hook": "Rolling velvet-green tea ridges emerging from cotton-soft morning cloud blankets.",
+        "spot": "Kolukkumalai sunrise viewpoint & Gap Road curve",
+    },
+    "Varkala Cliff & Beach": {
+        "hook": "Red laterite sea cliffs lined with fairy-lit cafes hovering above Arabian surf.",
+        "spot": "North Cliff helipad edge during golden hour",
+    },
+    "Meenakshi Amman Temple, Madurai": {
+        "hook": "Kaleidoscopic rainbow gopuram towers soaring above ancient lamp-lit corridors.",
+        "spot": "Golden Lotus Tank steps (no cameras inside sanctum)",
+    },
+    "White Town & Promenade Beach": {
+        "hook": "Mustard-yellow French colonial streets meeting crisp coastal breezes and chic cafes.",
+        "spot": "Rue Romain Rolland & Rock Beach promenade",
+    },
+    "Charminar & Laad Bazaar": {
+        "hook": "Warm evening glow on four historic minarets framed by glittering bangle bazaars.",
+        "spot": "Nimrah Cafe corner across from Charminar at dusk",
+    },
+    "Gandikota Grand Canyon": {
+        "hook": "Dramatic red-gorge river bend dubbed India's Grand Canyon with cliffside camps.",
+        "spot": "Pennar Gorge boulder edge right after sunrise",
+    },
+    "Cherrapunji (Sohra) & Nohkalikai Falls": {
+        "hook": "Emerald monsoon cliffs plunging into cloud-filled gorges and turquoise pools.",
+        "spot": "Nohkalikai Falls cliff deck before 10 AM fog",
+    },
+    "Double Decker Living Root Bridge, Nongriat": {
+        "hook": "Surreal woven living-tree bridges crossing crystal-clear jungle streams.",
+        "spot": "Lower pool deck facing the double-tier bridge",
+    },
+    "Dawki & Umngot River": {
+        "hook": "Glass-clear emerald water making wooden country boats look like they float in air.",
+        "spot": "Shnongpdeng calm upstream bend around midday sun",
+    },
+    "Krang Suri Falls, Jaintia Hills": {
+        "hook": "Neon-turquoise plunge pool tucked behind a shimmering curtain of waterfall spray.",
+        "spot": "Stone viewpoint trail overlooking the basin",
+    },
+    "Ziro Valley": {
+        "hook": "Golden terraced rice fields wrapped by misty pine hills and vibrant festival vibes.",
+        "spot": "Hong village paddy boardwalk at late afternoon",
+    },
+    "Dzukou Valley": {
+        "hook": "Rolling emerald bamboo waves dotted with seasonal pink lilies along misty ridges.",
+        "spot": "First crest overlooking the winding stream valley",
+    },
+    "Radhanagar Beach, Havelock (Swaraj Dweep)": {
+        "hook": "Powder-white curve backed by rainforest palms and mirror-calm turquoise surf.",
+        "spot": "Far northern cove stretch during golden sunset",
+    },
+}
+
+# Short best-time-of-day & least-crowded-time guidance (bespoke overrides + category defaults)
+BESPOKE_TIMINGS: dict[str, tuple[str, str]] = {
+    "Taj Mahal": ("6:00–8:30 AM (soft dawn light; closed Fridays)", "6:00–7:30 AM, Tue–Thu"),
+    "Varanasi Ghats": ("5:30–7:30 AM sunrise boat & 6:30 PM aarti", "5:30–7:00 AM at Assi or Darbhanga Ghat"),
+    "Hawa Mahal & Pink City, Jaipur": ("7:30–9:30 AM (east sun hits the pink facade)", "7:30–9:00 AM on weekdays"),
+    "Amber Fort, Jaipur": ("8:00–10:00 AM before midday heat", "8:00–9:15 AM, Tue–Thu"),
+    "Golden Temple (Sri Harmandir Sahib)": ("4:30–6:30 AM & 7:00–9:00 PM blue-hour glow", "4:00–5:30 AM or post 9:30 PM weekdays"),
+    "Pangong Tso": ("7:00–10:30 AM (calm mirror water & crisp blue)", "6:30–8:30 AM away from main Spangmik sign"),
+    "Udaipur Lake Pichola & City Palace": ("4:30–6:45 PM sunset boat & golden facade", "9:30–11:00 AM or late weekday afternoons"),
+    "Red Fort (Lal Qila)": ("9:30–11:30 AM (cooler courtyards; closed Mondays)", "9:30–10:30 AM, Tue–Thu"),
+    "Lotus Temple & Sunder Nursery": ("8:00–10:30 AM or 4:30–6:00 PM (closed Mondays)", "8:30–10:00 AM weekdays"),
+    "Akshardham Temple, Delhi": ("4:00–7:30 PM (architecture glow & water show)", "10:00 AM–12:30 PM weekdays"),
+    "Meenakshi Amman Temple, Madurai": ("6:00–8:30 AM or 5:30–8:00 PM lit gopurams", "6:00–7:30 AM midweek"),
+    "Charminar & Laad Bazaar": ("4:30–7:30 PM for lit arches & street food", "7:00–9:00 AM before bazaar traffic"),
+    "Dawki & Umngot River": ("10:30 AM–1:30 PM (sun overhead shows glass water)", "8:00–10:00 AM upstream at Shnongpdeng"),
+    "Cherrapunji (Sohra) & Nohkalikai Falls": ("7:30–10:30 AM before valley fog rolls in", "7:00–9:00 AM on non-holiday mornings"),
+    "Krang Suri Falls, Jaintia Hills": ("9:00 AM–12:00 PM for sunlit turquoise pool", "8:30–10:00 AM on weekdays"),
+    "Double Decker Living Root Bridge, Nongriat": ("Start trek by 7:00 AM to beat heat & return early", "7:30–9:30 AM at the pool deck"),
+    "Hampi Group of Monuments": ("6:00–9:30 AM & 4:30–6:30 PM golden boulders", "6:00–8:00 AM around Vittala Temple"),
+    "Radhanagar Beach, Havelock (Swaraj Dweep)": ("3:30–6:00 PM for calm swims & sunset", "7:00–9:30 AM or far north cove"),
+    "Varkala Cliff & Beach": ("6:30–9:00 AM & 4:30–6:30 PM sunset cliff walk", "7:00–10:00 AM midweek"),
+    "Munnar Tea Hills": ("6:00–9:30 AM for misty ridges & viewpoints", "6:30–8:30 AM Tue–Thu"),
+    "Alleppey (Alappuzha) Backwaters": ("7:00–10:30 AM & 4:00–6:30 PM calm light", "7:00–9:30 AM on non-weekend cruises"),
+    "Jaisalmer Golden Fort & Sam Dunes": ("7:30–10:00 AM fort lanes & 4:30–6:30 PM dunes", "7:30–9:00 AM inside fort alleys"),
+    "Mehrangarh Fort, Jodhpur": ("9:00–11:30 AM or 4:00–5:30 PM blue-city glow", "9:00–10:00 AM weekdays"),
+    "Rann of Kutch (White Desert)": ("6:00–8:00 AM & 4:30–7:00 PM sunset/moonrise", "6:30–8:30 AM before tour buses"),
+    "Fontainhas Latin Quarter, Panaji": ("7:30–10:00 AM or 4:30–6:30 PM golden walls", "7:30–9:00 AM weekdays"),
+    "White Town & Promenade Beach": ("6:00–9:00 AM sea breeze & 4:30–7:00 PM car-free", "6:30–8:30 AM weekdays"),
+    "Chand Baori Stepwell, Abhaneri": ("8:00–10:30 AM for dramatic stepwell shadows", "8:00–9:30 AM weekdays"),
+    "Spiti Valley (Kaza & Key Monastery)": ("7:00–11:00 AM crisp skies before afternoon winds", "6:30–9:00 AM at Key Monastery"),
+    "Bir Billing": ("9:00–11:30 AM & 3:30–5:30 PM sunset flights", "8:30–10:30 AM midweek"),
+    "Tirthan Valley & Jibhi": ("7:30–11:00 AM & 3:30–5:30 PM forest trails", "7:00–9:30 AM midweek"),
+    "Hill Top Goa (Vagator)": ("4:30–10:00 PM (iconic Sunday sessions)", "4:00–6:00 PM early entry"),
+    "Shiva Valley (Anjuna)": ("4:30–8:30 PM sunset shack vibes", "12:00–4:00 PM before sunset sets"),
+}
+
+CATEGORY_DEFAULT_TIMINGS: dict[str, tuple[str, str]] = {
+    "nature": ("7:00–10:30 AM & 4:00–6:00 PM", "7:00–9:00 AM on weekdays"),
+    "beaches": ("7:00–9:30 AM & 4:00–6:30 PM sunset", "6:30–9:00 AM midweek"),
+    "mountains": ("6:30–10:30 AM clear views before mist", "6:30–9:00 AM midweek"),
+    "deserts": ("6:30–9:30 AM & 4:30–6:45 PM golden dusk", "6:30–8:30 AM before camp safaris"),
+    "wildlife": ("5:30–9:30 AM morning safari & 3:00–6:00 PM", "Tue–Thu morning buffer/core slots"),
+    "heritage and monuments": ("8:00–10:30 AM or 3:30–5:30 PM", "8:00–9:30 AM, Tue–Thu"),
+    "religious": ("6:00–8:30 AM or evening aarti", "6:00–7:30 AM on non-festival weekdays"),
+    "adventure": ("6:30–11:00 AM crisp weather & winds", "7:00–9:00 AM midweek slots"),
+    "offbeat": ("7:30–11:00 AM & 3:30–5:30 PM", "Mornings Tue–Thu (rarely crowded)"),
+    "festivals": ("Early morning rituals or 5:30–9:30 PM", "First day mornings before weekend surge"),
+    "restaurants": ("12:30–1:30 PM lunch or 7:00–8:15 PM dinner", "3:00–6:00 PM or 12:00 PM early seating"),
+    "hotels": ("Check-in 2:00–4:00 PM; quiet pool 7:00–9:30 AM", "Sun–Wed stays for calmest lounges"),
+    "pubs": ("6:30–9:30 PM sunset & happy-hour vibes", "5:30–7:30 PM Mon–Thu"),
+    "clubs": ("10:30 PM–1:30 AM peak DJ energy", "9:00–10:30 PM or Thu/Sun nights"),
+}
+
+HUB_CITY_EXACT_MAP: dict[str, str] = {
+    "Lotus Temple & Sunder Nursery": "New Delhi",
+    "Akshardham Temple, Delhi": "New Delhi",
+    "Red Fort (Lal Qila)": "New Delhi",
+    "Surajkund Crafts Mela (Delhi NCR": "Delhi NCR",
+    "Kashi Vishwanath Corridor": "Varanasi",
+    "Dev Deepawali, Varanasi": "Varanasi",
+    "Varanasi Ghats": "Varanasi",
+    "Taj Mahal": "Agra",
+    "Taj Mahotsav, Agra": "Agra",
+    "Agra Fort": "Agra",
+    "Akbar's Tomb, Sikandra": "Agra",
+    "Itimad-ud-Daulah Tomb": "Agra",
+    "Fatehpur Sikri": "Fatehpur Sikri",
+    "Bara Imambara, Lucknow": "Lucknow",
+    "Rumi Darwaza & Chota Imambara": "Lucknow",
+    "Lucknow Residency": "Lucknow",
+    "Ram Janmabhoomi Temple, Ayodhya": "Ayodhya",
+    "Prayagraj Triveni Sangam": "Prayagraj",
+    "Sarnath Archaeological Site": "Varanasi",
+    "Mathura & Vrindavan": "Mathura",
+    "Barsana Lathmar Holi": "Mathura",
+    "Kushinagar Mahaparinirvana Templ": "Kushinagar",
+    "Chitrakoot Ghats": "Chitrakoot",
+    "Shravasti (Sahet-Mahet)": "Shravasti",
+    "Chunar Fort": "Chunar",
+    "Jhansi Fort & Orchha Border": "Jhansi",
+    "Haridwar (Har Ki Pauri)": "Haridwar",
+    "International Yoga Festival, Ris": "Rishikesh",
+    "Mahakaleshwar Temple, Ujjain": "Ujjain",
+    "Bhedaghat Marble Rocks, Jabalpur": "Jabalpur",
+    "Bastar Dussehra, Jagdalpur": "Jagdalpur",
+    "Chitrakote Waterfalls, Bastar": "Jagdalpur",
+    "Nainital Lake District": "Nainital",
+    "Bhimtal & Naukuchiatal": "Bhimtal",
+    "Almora & Kasar Devi": "Almora",
+    "Sattal & Pangot Birding": "Nainital",
+    "Chopta & Tungnath": "Chopta",
+    "Auli Ski Resort": "Auli",
+    "Khajuraho Group of Monuments": "Khajuraho",
+    "Khajuraho Dance Festival": "Khajuraho",
+    "Mandu Heritage Plateau": "Mandu",
+    "Orchha Fort & Cenotaphs": "Orchha",
+    "Pachmarhi Hill Station": "Pachmarhi",
+    "Omkareshwar Island Temple": "Omkareshwar",
+    "Sanchi Stupa": "Sanchi",
+    "Gwalior Fort": "Gwalior",
+    "Kedarnath Temple": "Kedarnath",
+    "Badrinath Temple": "Badrinath",
+    "Mainpat Plateau": "Mainpat",
+    "Sirpur Archaeological Site": "Sirpur",
+    "Chitkul & Sangla Valley": "Sangla Valley",
+    "Jim Corbett National Park": "Ramnagar",
+    "Ranthambore National Park": "Sawai Madhopur",
+    "Bandhavgarh National Park": "Umaria",
+    "Kanha National Park": "Mandla",
+    "Pench Tiger Reserve (MP Side)": "Seoni",
+    "Satpura National Park": "Pachmarhi",
+    "Rajaji National Park": "Haridwar",
+    "Pilibhit Tiger Reserve": "Pilibhit",
+    "Binsar Wildlife Sanctuary": "Almora",
+    "Valley of Flowers National Park": "Chamoli",
+    "Bhimbetka Rock Shelters": "Bhopal",
+}
+
+
+def normalize_hub_city(hub: str, state: str) -> str:
+    """Turn landmark-derived OSM hub labels into clean city/region names for venue descriptions."""
+    raw = str(hub or "").strip()
+    if not raw or raw.lower() == "nan":
+        return state
+    if raw in HUB_CITY_EXACT_MAP:
+        return HUB_CITY_EXACT_MAP[raw]
+    if any(tok in raw for tok in ("&", "National Park", "Tiger Reserve", "Sanctuary", "Temple", "Fort", "Ghats", "Mahotsav", "Festival", "Caves", "Falls")):
+        return state
+    return raw
+
+
+def get_timing_note(name: str, category: str) -> tuple[str, str]:
+    if name in BESPOKE_TIMINGS:
+        return BESPOKE_TIMINGS[name]
+    return CATEGORY_DEFAULT_TIMINGS.get(category, ("8:00–11:00 AM & 4:00–6:00 PM", "Weekday mornings"))
 
 # Regional IMD climate baseline seasonality multipliers (index 0=Jan .. 11=Dec)
 # Used ONLY for 'estimated' monthly footfall curves alongside state MoT baseline.
@@ -417,7 +687,7 @@ def main() -> None:
 
     # Pre-compute state popularity weight sums for non-official destination visitor allocation
     tier_weights = {5: 10.0, 4: 4.0, 3: 1.5, 2: 0.5, 1: 0.15}
-    curated = DESTINATIONS_PART1 + DESTINATIONS_PART2 + DESTINATIONS_PART3
+    curated = DESTINATIONS_PART1 + DESTINATIONS_PART2 + DESTINATIONS_PART3 + DESTINATIONS_PART4
     state_weight_sums: dict[str, float] = {}
     for item in curated:
         st = item["state"].strip()
@@ -546,6 +816,9 @@ def main() -> None:
         if crowd_label == "Very High" and "crowded" not in tags:
             tags.append("crowded")
 
+        insta_meta = INSTAGRAM_TRENDING.get(name)
+        best_tod, quiet_tod = get_timing_note(name, cat)
+
         row: dict[str, Any] = {
             "id": uid,
             "name": name,
@@ -563,6 +836,11 @@ def main() -> None:
             "review_count": review_count,
             "rating_status": rating_status,
             "rating_source": rating_source,
+            "is_insta_trending": insta_meta is not None,
+            "insta_vibe_hook": insta_meta["hook"] if insta_meta else "",
+            "insta_reel_spot": insta_meta["spot"] if insta_meta else "",
+            "best_time_of_day": best_tod,
+            "least_crowded_time": quiet_tod,
             "age_18_25": ages[0],
             "age_26_35": ages[1],
             "age_36_50": ages[2],
@@ -639,8 +917,9 @@ def main() -> None:
                 uid = f"{uid}-{len(seen_ids)}"
             seen_ids.add(uid)
 
-            hub = str(rec["hub_city"])
-            ctier = HUB_CITY_TIER.get(hub, "tier_2_tourist_hub")
+            raw_hub = str(rec["hub_city"])
+            hub = normalize_hub_city(raw_hub, vstate)
+            ctier = HUB_CITY_TIER.get(raw_hub, HUB_CITY_TIER.get(hub, "tier_2_tourist_hub"))
             cuisine = str(rec.get("cuisine_or_type") or cat).replace("_", " ").title()
             vweather = "Cool" if vstate in {"Himachal Pradesh", "Uttarakhand", "Jammu & Kashmir", "Ladakh", "Sikkim", "Meghalaya"} else (
                 "Tropical" if vstate in {"Goa", "Kerala", "Andaman & Nicobar Islands"} else "Pleasant"
@@ -667,9 +946,11 @@ def main() -> None:
 
             annual_visitors_est = _estimate_venue_annual_visitors(cat, ctier, r_score)
             monthly_visitors = _allocate_monthly_visitors(annual_visitors_est, curve)
+            best_tod, quiet_tod = get_timing_note(vname, cat)
 
             cat_label = {"restaurants": "restaurant", "hotels": "hotel / resort", "pubs": "pub / bar", "clubs": "nightclub"}[cat]
-            desc = highlight if highlight else f"Popular {cat_label} in {hub}, {vstate} featuring {cuisine}."
+            loc_phrase = vstate if hub.lower() == vstate.lower() else f"{hub}, {vstate}"
+            desc = highlight if highlight else f"Popular {cat_label} in {loc_phrase} featuring {cuisine}."
 
             row = {
                 "id": uid,
@@ -688,6 +969,11 @@ def main() -> None:
                 "review_count": r_count,
                 "rating_status": r_status,
                 "rating_source": r_source,
+                "is_insta_trending": False,
+                "insta_vibe_hook": "",
+                "insta_reel_spot": "",
+                "best_time_of_day": best_tod,
+                "least_crowded_time": quiet_tod,
                 "age_18_25": ages[0],
                 "age_26_35": ages[1],
                 "age_36_50": ages[2],
@@ -700,7 +986,7 @@ def main() -> None:
                 "recommended_days": 0.5,
                 "description": desc,
                 "footfall_status": "estimated",
-                "footfall_source": f"Estimated: {hub} urban/seasonal hospitality profile (venue-level footfall not published)",
+                "footfall_source": f"Estimated: {loc_phrase} urban/seasonal hospitality profile (venue-level footfall not published)",
                 "age_status": "estimated",
                 "age_source": "Estimated: hospitality/nightlife demographic profile triangulated with MoT 2024 national FTA age baseline",
                 "cost_status": "estimated",
@@ -720,6 +1006,8 @@ def main() -> None:
     ] + [f"footfall_{m.lower()}" for m in MONTHS] + [f"visitors_{m.lower()}" for m in MONTHS] + [
         "annual_visitors_official", "annual_visitors_est", "crowd_level",
         "rating_score", "review_count", "rating_status", "rating_source",
+        "is_insta_trending", "insta_vibe_hook", "insta_reel_spot",
+        "best_time_of_day", "least_crowded_time",
         "age_18_25", "age_26_35", "age_36_50", "age_51_plus", "age_families",
         "cost_budget", "cost_mid_range", "cost_premium", "cost_luxury",
         "city_tier", "accessibility", "weather_profile", "recommended_days",
@@ -738,6 +1026,11 @@ def main() -> None:
     osm_meta_path = DATA_DIR / "osm_fetch_meta.json"
     osm_meta = json.loads(osm_meta_path.read_text(encoding="utf-8")) if osm_meta_path.exists() else {}
 
+    tri_pois_n = int((osm_df["rating_status"] == "triangulated").sum())
+    tri_places_n = int((out_df["rating_status"] == "triangulated").sum())
+    insta_n = int(out_df["is_insta_trending"].sum())
+    min_state_count = int(out_df["state"].value_counts().min())
+
     manifest = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "dataset_summary": {
@@ -745,8 +1038,10 @@ def main() -> None:
             "travel_destinations": int((out_df["record_type"] == "destination").sum()),
             "venues_promoted": int((out_df["record_type"] == "venue").sum()),
             "osm_pois_cached_total": int(len(osm_df)),
-            "triangulated_ratings_in_pois": int((osm_df["rating_status"] == "triangulated").sum()),
-            "triangulated_ratings_in_places": int((out_df["rating_status"] == "triangulated").sum()),
+            "triangulated_ratings_in_pois": tri_pois_n,
+            "triangulated_ratings_in_places": tri_places_n,
+            "insta_trending_count": insta_n,
+            "min_places_per_state": min_state_count,
             "states_and_uts_covered": int(out_df["state"].nunique()),
             "categories_covered": int(out_df["category"].nunique()),
             "by_category": out_df["category"].value_counts().to_dict(),
@@ -777,14 +1072,14 @@ def main() -> None:
             },
             {
                 "name": "OpenStreetMap & Survey of India-aligned Boundaries",
-                "coverage": "Named Indian restaurants, hotels/resorts, pubs/bars, nightclubs (ODbL) + complete 36 State/UT boundary GeoJSON",
+                "coverage": "Active named Indian restaurants, hotels/resorts, pubs/bars, nightclubs (ODbL; permanently closed/sealed venues filtered) + complete 36 State/UT boundary GeoJSON",
                 "status": "official (community-mapped geospatial records, ODbL)",
                 "reference_url": "https://www.openstreetmap.org/copyright",
                 "fetch_meta": osm_meta,
             },
             {
                 "name": "Open-Source Review & Award Triangulation",
-                "coverage": "124 verified hospitality/nightlife venues + 6 major landmarks from Google Maps public reviews, MakeMyTrip, Goibibo, Booking.com, Agoda, Asia's/World's 50 Best 2026, India's 30 Best Bars 2026, TasteAtlas & travel guides",
+                "coverage": f"{tri_pois_n} verified active hospitality/nightlife venues + {len(LANDMARK_RATINGS)} major landmarks from Google Maps public reviews, MakeMyTrip, Goibibo, Booking.com, Agoda, Asia's/World's 50 Best 2026, India's 30 Best Bars 2026, TasteAtlas & travel guides",
                 "status": "triangulated (public open-source review consensus)",
                 "reference_url": "https://www.theworlds50best.com/",
             },
@@ -792,7 +1087,9 @@ def main() -> None:
         "estimation_methods": {
             "monthly_visitors": "Official annual visitor counts (ASI / Shrine Board) are split across months proportionally to regional IMD climate seasonality curves. For non-ticketed sites, annual visitors are transparently allocated from State/UT MoT 2025 totals weighted by popularity tier and clamped to realistic tier ranges.",
             "monthly_footfall_1_to_5": "For non-ticketed sites, annual popularity tier is triangulated from MoT ITS 2026 state DTV baseline and modulated by regional IMD climate seasonality curves.",
-            "review_rating_scores": "124 hospitality/nightlife venues and 6 landmarks use verified open-source ratings (rating_status='triangulated'). Unreviewed OSM venues and remaining destinations receive transparent baseline scores labelled rating_status='estimated' with zero fabricated Google/TripAdvisor counts.",
+            "review_rating_scores": f"{tri_pois_n} hospitality/nightlife venues and {len(LANDMARK_RATINGS)} landmarks use verified open-source ratings (rating_status='triangulated'). Unreviewed OSM venues and remaining destinations receive transparent baseline scores labelled rating_status='estimated' with zero fabricated Google/TripAdvisor counts.",
+            "instagram_trending_and_timings": "32 Instagram-trending spots are curated qualitatively for reel/photo appeal without fabricating live post counts. Best-time-of-day and least-crowded windows combine landmark-specific advisories with category visiting patterns.",
+            "predictive_congestion_forecast": "Hourly & 7-day congestion forecasts in src/congestion.py model seasonality, category hourly curves, weekends, Indian public holidays, and optional Open-Meteo weather (zero paid telemetry APIs; always labeled 'Modeled Forecast').",
             "age_group_shares": "Government agencies do not publish destination-level age demographics. Category-level demographic priors are blended (85/15) with official MoT 2024 national FTA age brackets and always labeled 'estimated'.",
             "daily_cost_by_luxury": "Computed deterministically from editable config/cost_assumptions.yaml using city-tier multipliers and official ASI entry ticket fees (INR 40 Indian / INR 600 Foreign) where applicable.",
         },
@@ -800,15 +1097,18 @@ def main() -> None:
             "Uttar Pradesh's 2025 domestic total (155.74 crore) includes the historic Maha Kumbh Mela surge at Prayagraj.",
             "Domestic Tourist Visits (DTV) count visits per State/UT, not unique travellers.",
             "Destination-level age profiles and non-ticketed monthly visitor counts are estimates rather than ticket-counter censuses.",
+            "Live cellular/foot-traffic congestion requires paid APIs; the app provides a transparent modeled forecast plus direct Google Maps links to check live busyness.",
+            "Permanently closed/sealed venues flagged during audit (e.g., GCZMA-sealed Curlies Anjuna, Club Westend, The Finch, FashionTV) and non-venue OSM spam are removed; verify operating hours locally before travel.",
             "Review ratings for unreviewed OSM venues use metadata-based baselines ('estimated') because no paid Google Places or TripAdvisor API keys are used.",
-            "OpenStreetMap hospitality/nightlife coverage is denser in metros and popular hubs than in remote districts.",
         ],
     }
     (DATA_DIR / "provenance_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
     print(f"\nBUILT {out_csv}")
     print(json.dumps(manifest["dataset_summary"], indent=2))
-    assert len(out_df) > 500, f"Expected >500 places, got {len(out_df)}"
+    assert len(out_df) >= 700, f"Expected >=700 places, got {len(out_df)}"
+    assert min_state_count >= 8, f"Expected >=8 places per State/UT, got min {min_state_count}"
+    assert insta_n >= 20, f"Expected >=20 Instagram-trending places, got {insta_n}"
     assert out_df["state"].nunique() == 36, f"Expected 36 States/UTs, got {out_df['state'].nunique()}"
     assert out_df["category"].nunique() == 14, f"Expected 14 categories, got {out_df['category'].nunique()}"
     for col in ("description", "footfall_source", "geo_source"):

@@ -16,6 +16,7 @@ from src.ui.styles import (
     inject_global_css,
     provenance_badge_html,
     render_hero,
+    timing_note_html,
 )
 
 st.set_page_config(page_title="Trip Planner · India Travel Guide", page_icon="🧳", layout="wide")
@@ -37,13 +38,37 @@ render_hero(
 dest_options = sorted(df[df["record_type"] == "destination"]["name"].unique().tolist())
 default_picks = [p for p in ["Amber Fort, Jaipur", "Udaipur Lake Pichola & City Palace", "Mehrangarh Fort, Jodhpur"] if p in dest_options]
 
+# Seed or merge session queue + deep links from Explore / Instagram Trending / Vibe pages
+if "trip_plan_picks" not in st.session_state or not st.session_state["trip_plan_picks"]:
+    st.session_state["trip_plan_picks"] = list(default_picks)
+
+incoming_raw = st.query_params.get_all("add")
+if incoming_raw:
+    added_names: list[str] = []
+    current_picks = list(st.session_state["trip_plan_picks"])
+    for nm in incoming_raw:
+        clean_nm = str(nm).strip()
+        if clean_nm in dest_options and clean_nm not in current_picks:
+            current_picks.append(clean_nm)
+            added_names.append(clean_nm)
+    st.session_state["trip_plan_picks"] = current_picks
+    if added_names:
+        st.session_state["_added_banner"] = ", ".join(added_names)
+    st.query_params.pop("add", None)
+
+# Keep only valid destination options
+st.session_state["trip_plan_picks"] = [p for p in st.session_state["trip_plan_picks"] if p in dest_options]
+
+if st.session_state.get("_added_banner"):
+    st.success(f"✈️ Added **{st.session_state.pop('_added_banner')}** to your Tour Plan below!")
+
 with st.sidebar:
     st.header("🧳 Trip Settings")
     start_city = st.selectbox("Start City", list(START_CITIES.keys()), index=0)
     picked_places = st.multiselect(
         "Places to Visit",
         options=dest_options,
-        default=default_picks,
+        key="trip_plan_picks",
         placeholder="Search & pick 1 or more places...",
     )
     travel_month = st.selectbox("Travel Month", MONTHS, index=10)
@@ -150,8 +175,13 @@ with dl_col:
         use_container_width=True,
     )
 
+timing_lookup = df.drop_duplicates("name").set_index("name")[["best_time_of_day", "least_crowded_time"]].to_dict("index")
 for dp in plan["day_plan"]:
     with st.expander(f"Day {dp['day']}: {dp['stop_name']} ({dp['state']}) — {dp['day_type']}", expanded=dp["day"] <= 3):
+        tm = timing_lookup.get(dp["stop_name"], {})
+        t_strip = timing_note_html(str(tm.get("best_time_of_day", "")), str(tm.get("least_crowded_time", "")))
+        if t_strip:
+            st.markdown(t_strip, unsafe_allow_html=True)
         st.markdown(f"**🌅 Morning:** {dp['morning']}")
         st.markdown(f"**☀️ Afternoon:** {dp['afternoon']}")
         st.markdown(f"**🌆 Evening:** {dp['evening']}")

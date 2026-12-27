@@ -1,25 +1,35 @@
-"""Page 1: Explore — Full-width visitor-volume heatmap, OpenStreetMap + official India borders & rating-sorted venues."""
+"""Page 1: Explore — Month bar, visitor heatmap, Monthly Pulse panel, Instagram Trending & Congestion Forecaster."""
 
 from __future__ import annotations
 
+import datetime as dt
 import html
+import time
 
 import pandas as pd
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src.config_loader import format_inr
+from src.congestion import (
+    fetch_open_meteo_weather,
+    forecast_7day_outlook,
+    forecast_hourly_congestion,
+)
 from src.data_loader import (
     ALL_CATEGORIES,
     MONTHS,
+    MONTH_FULL_NAMES,
     OSM_VENUE_CATEGORIES,
+    format_indian_compact,
     format_visitors,
     get_monthly_footfall_col,
     get_monthly_visitors_col,
     load_destinations,
+    load_official_state_tourism,
     load_osm_pois,
 )
 from src.osm_client import fetch_live_overpass_pois, get_nearby_osm_pois
+from src.ui.charts import congestion_hourly_chart
 from src.ui.maps import build_explore_map, build_nearby_osm_map
 from src.ui.styles import (
     google_maps_link_html,
@@ -27,35 +37,63 @@ from src.ui.styles import (
     inject_global_css,
     provenance_badge_html,
     rating_pill_html,
-    render_hero,
+    timing_note_html,
+    tour_plan_link_html,
 )
 
 st.set_page_config(page_title="Explore · India Travel Guide", page_icon="🗺️", layout="wide")
 inject_global_css()
 
+MONTH_META: dict[str, dict[str, object]] = {
+    "Jan": {"season": "PEAK", "cls": "season-peak", "weather": "12–28°C · Crisp Winter & Coastal Sun", "anchors": ["Makar Sankranti / Pongal", "Republic Day", "Rann Utsav", "Jaipur Lit Fest"]},
+    "Feb": {"season": "PEAK", "cls": "season-peak", "weather": "15–30°C · Pleasant & Golden", "anchors": ["Jaisalmer Desert Fest", "Taj Mahotsav", "Goa Carnival", "Khajuraho Dance Fest"]},
+    "Mar": {"season": "SHOULDER", "cls": "season-shoulder", "weather": "20–34°C · Warm & Festive", "anchors": ["Holi / Barsana", "Int'l Yoga Festival", "Spring Blossoms (Kashmir)"]},
+    "Apr": {"season": "SHOULDER", "cls": "season-shoulder", "weather": "22–38°C · Hills & Coast Escapes", "anchors": ["Bihu", "Baisakhi", "Tulip Festival", "Himalayan Springs"]},
+    "May": {"season": "SHOULDER", "cls": "season-shoulder", "weather": "16–40°C · Peak Himalayas & Ladakh", "anchors": ["Summer Hill Season", "Spiti & Ladakh Open", "Darjeeling & Sikkim"]},
+    "Jun": {"season": "MONSOON", "cls": "season-monsoon", "weather": "20–33°C · First Rains & High Passes", "anchors": ["Hemis Festival (Ladakh)", "Valley of Flowers Opens", "Rath Yatra"]},
+    "Jul": {"season": "MONSOON", "cls": "season-monsoon", "weather": "22–31°C · Lush Ghats & Waterfalls", "anchors": ["Meghalaya Waterfalls", "Western Ghats Mist", "Ladakh High Season"]},
+    "Aug": {"season": "MONSOON", "cls": "season-monsoon", "weather": "22–31°C · Emerald Backwaters", "anchors": ["Nehru Trophy Boat Race", "Independence Day Weekend", "Onam Prep"]},
+    "Sep": {"season": "SHOULDER", "cls": "season-shoulder", "weather": "20–31°C · Post-Monsoon Glow", "anchors": ["Ziro Music Festival", "Onam", "Ganesh Chaturthi"]},
+    "Oct": {"season": "SHOULDER", "cls": "season-shoulder", "weather": "18–31°C · Festival Kickoff", "anchors": ["Durga Puja", "Dussehra / Mysuru", "Bastar Dussehra", "Wildlife Parks Open"]},
+    "Nov": {"season": "PEAK", "cls": "season-peak", "weather": "14–29°C · Ideal Pan-India Weather", "anchors": ["Diwali", "Pushkar Fair", "Dev Deepawali", "Goa Season Kickoff"]},
+    "Dec": {"season": "PEAK", "cls": "season-peak", "weather": "10–27°C · Festive Peak Season", "anchors": ["Hornbill Festival", "Sunburn / Goa Peak", "Christmas & NYE", "Snowfalls in North"]},
+}
+
 
 @st.cache_data(ttl=3600)
 def _load():
-    return load_destinations(), load_osm_pois()
+    return load_destinations(), load_osm_pois(), load_official_state_tourism()
 
 
-df, osm_df = _load()
+df, osm_df, state_stats_df = _load()
 
-render_hero(
-    "Explore India by Month",
-    "Visualize pure visitor-volume intensity on OpenStreetMap with complete official India boundaries across 600+ places, 36 States/UTs & 14 categories — and discover top-rated places to stay, eat & unwind.",
-)
+# Session state for month bar + Tour Plan queue
+if "explore_month" not in st.session_state:
+    st.session_state["explore_month"] = "Nov"
+if "play_year" not in st.session_state:
+    st.session_state["play_year"] = False
+if "trip_plan_picks" not in st.session_state:
+    st.session_state["trip_plan_picks"] = []
 
-# Sidebar controls
+# Sidebar filters
 with st.sidebar:
     st.header("🗺️ Explore Filters")
-    selected_month = st.selectbox("Travel Month", MONTHS, index=10)  # Default Nov
     all_states = sorted(df["state"].unique().tolist())
     sel_states = st.multiselect("States / UTs", all_states, placeholder="All 36 States & UTs")
     sel_cats = st.multiselect("Categories", ALL_CATEGORIES, placeholder="All 14 categories")
     prov_filter = st.radio("Footfall Provenance", ["All", "Official only", "Estimated only"], index=0)
     show_heatmap = st.toggle("Show Visitor HeatMap", value=True)
-    show_markers = st.toggle("Show Place Markers", value=False, help="Keep unchecked for the clean heatmap view; toggle on (or use the map layer menu) to inspect individual pins.")
+    show_markers = st.toggle(
+        "Show Place Markers",
+        value=False,
+        help="Keep unchecked for the clean heatmap view; toggle on (or use the map layer menu) to inspect individual pins.",
+    )
+    if st.session_state["trip_plan_picks"]:
+        st.divider()
+        st.markdown(f"**✈️ Queued for Tour Plan ({len(st.session_state['trip_plan_picks'])})**")
+        for p in st.session_state["trip_plan_picks"][:6]:
+            st.caption(f"• {p}")
+        st.page_link("pages/5_Trip_Planner.py", label="Open Trip Planner →", icon="🧳")
 
 # Apply filters
 filtered = df.copy()
@@ -68,129 +106,335 @@ if prov_filter == "Official only":
 elif prov_filter == "Estimated only":
     filtered = filtered[filtered["footfall_status"] == "estimated"]
 
+# ───────────────────────── TOP HORIZONTAL MONTH BAR (NO KPI CARDS!) ─────────────────────────
+month_totals = {
+    m: float(filtered[get_monthly_visitors_col(m)].sum()) if (not filtered.empty and get_monthly_visitors_col(m) in filtered.columns) else 0.0
+    for m in MONTHS
+}
+selected_month = st.session_state["explore_month"]
+
+with st.container(key="month_bar"):
+    bar_cols = st.columns([1.45] + [1.0] * 12)
+    with bar_cols[0]:
+        with st.container(key="play_btn"):
+            btn_lbl = "⏸ Stop" if st.session_state["play_year"] else "▶ Play Year"
+            if st.button(btn_lbl, key="toggle_play_year", use_container_width=True):
+                st.session_state["play_year"] = not st.session_state["play_year"]
+                st.rerun()
+    for idx, m in enumerate(MONTHS):
+        with bar_cols[idx + 1]:
+            is_active = m == selected_month
+            tile_lbl = f"{m}\n{format_indian_compact(month_totals[m])}"
+            if st.button(
+                tile_lbl,
+                key=f"month_tile_{m}",
+                type="primary" if is_active else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state["explore_month"] = m
+                st.session_state["play_year"] = False
+                st.rerun()
+
+selected_month = st.session_state["explore_month"]
 ff_col = get_monthly_footfall_col(selected_month)
 vis_col = get_monthly_visitors_col(selected_month)
 has_vis = vis_col in filtered.columns
-
-total_vis = float(filtered[vis_col].sum()) if (not filtered.empty and has_vis) else 0.0
-official_n = int((filtered["footfall_status"] == "official").sum())
-tri_rating_n = int((filtered["rating_status"] == "triangulated").sum()) if "rating_status" in filtered.columns else 0
-
-st.markdown(
-    f"""
-    <div class="kpi-grid">
-        <div class="kpi-card">
-            <div class="kpi-label">Matching Places</div>
-            <div class="kpi-value">{len(filtered):,}</div>
-            <div class="kpi-sub">{filtered['state'].nunique() if not filtered.empty else 0} States/UTs shown</div>
-        </div>
-        <div class="kpi-card teal">
-            <div class="kpi-label">{selected_month} Est. Visitors</div>
-            <div class="kpi-value">{format_visitors(total_vis)}</div>
-            <div class="kpi-sub">Combined monthly visitor volume</div>
-        </div>
-        <div class="kpi-card gold">
-            <div class="kpi-label">Official Footfall</div>
-            <div class="kpi-value">{official_n}</div>
-            <div class="kpi-sub">ASI / Shrine Board verified</div>
-        </div>
-        <div class="kpi-card indigo">
-            <div class="kpi-label">Triangulated Reviews</div>
-            <div class="kpi-value">{tri_rating_n}</div>
-            <div class="kpi-sub">Verified open-source ratings</div>
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
 
 if filtered.empty:
     st.warning("No places match the current filters. Try clearing a State/UT or Category filter.")
     st.stop()
 
-# Full-width India Footfall Intensity Map (no right-hand bar chart)
-st.subheader(f"Visitor Intensity Map — {selected_month}")
-fmap = build_explore_map(
-    filtered,
-    selected_month,
-    show_heatmap=show_heatmap,
-    use_cluster=True,
-    show_markers=show_markers,
-)
-st_folium(fmap, height=540, width=None, use_container_width=True, returned_objects=[])
-st.caption(
-    "Heat intensity reflects monthly visitor volume only (teal = lower volume → emerald → amber → crimson = peak visitor hubs). "
-    "Default view: OpenStreetMap streets with complete official India boundaries (incl. J&K & Ladakh); toggle 'Places (Clustered)' in the layer switcher to inspect individual pins."
-)
+# ───────────────────────── MAIN 2-COL SPLIT: MAP (LEFT) + PULSE PANEL (RIGHT) ─────────────────────────
+map_col, pulse_col = st.columns([1.72, 1.0], gap="medium")
 
-# Featured highlights cards with Google Maps links and optional sort mode
-hdr_left, hdr_right = st.columns([2.2, 1.0])
-with hdr_left:
-    st.subheader(f"Featured Highlights for {selected_month}")
-with hdr_right:
-    hosp_only = bool(sel_cats) and set(sel_cats).issubset(set(OSM_VENUE_CATEGORIES))
-    sort_mode = st.radio(
-        "Sort highlights by",
-        ["Most Visitors", "Highest Rated"],
-        index=1 if hosp_only else 0,
+def _compact_html(snippet: str) -> str:
+    """Strip line indentation so CommonMark never wraps HTML blocks inside <pre><code>."""
+    return "".join(line.strip() for line in snippet.splitlines())
+
+
+with map_col:
+    fmap = build_explore_map(
+        filtered,
+        selected_month,
+        show_heatmap=show_heatmap,
+        use_cluster=True,
+        show_markers=show_markers,
+    )
+    st_folium(
+        fmap,
+        height=585,
+        width=None,
+        use_container_width=True,
+        returned_objects=[],
+        key=f"explore_main_map_{selected_month}",
+    )
+    st.caption(
+        "Heat intensity reflects monthly visitor volume only (teal → emerald → amber → crimson). "
+        "Default layer: OpenStreetMap streets + official 36 State/UT India boundaries (incl. J&K & Ladakh); toggle 'Places (Clustered)' inside the layer control for pins."
+    )
+
+with pulse_col:
+    meta = MONTH_META[selected_month]
+    region_label = sel_states[0] if len(sel_states) == 1 else (f"{len(sel_states)} States/UTs" if sel_states else "India")
+    full_month = MONTH_FULL_NAMES[selected_month]
+    month_vis_sum = month_totals[selected_month]
+
+    # Official 2025 MoT Domestic & Foreign totals scoped to selected state(s)
+    st_scope = state_stats_df[state_stats_df["state"].isin(sel_states)] if sel_states else state_stats_df
+    dom_2025 = float(st_scope["dtv_2025"].sum()) if not st_scope.empty else 0.0
+    forn_2025 = float(st_scope["ftv_2025"].sum()) if not st_scope.empty else 0.0
+    official_n = int((filtered["footfall_status"] == "official").sum())
+    tri_n = int((filtered["rating_status"] == "triangulated").sum()) if "rating_status" in filtered.columns else 0
+
+    anchors_html = "".join(f'<span class="fest-chip">{html.escape(str(a))}</span>' for a in meta["anchors"])
+
+    # Top Favorite Spots for the selected month (with XX/100 heat bar, timing & tour-plan link)
+    sort_col = vis_col if has_vis else ff_col
+    top_spots = filtered.sort_values([sort_col, "rating_score", "name"], ascending=[False, False, True]).head(5)
+    max_spot_vis = max(1.0, float(top_spots[sort_col].max()))
+
+    spots_html_parts = []
+    for _, sr in top_spots.iterrows():
+        s_name = str(sr["name"])
+        s_state = str(sr["state"])
+        s_cat = str(sr["category"]).title()
+        s_vis = float(sr[sort_col])
+        heat_score = int(max(32, min(100, round(38 + 62 * ((s_vis / max_spot_vis) ** 0.52)))))
+        r_val = sr.get("rating_score")
+        r_txt = f" · ⭐ {float(r_val):.1f}" if pd.notna(r_val) else ""
+        bt_short = str(sr.get("best_time_of_day", "")).split("(")[0].strip()
+        qt_short = str(sr.get("least_crowded_time", "")).strip()
+        maps_a = google_maps_link_html(s_name, s_state, label="Maps ↗")
+        plan_a = tour_plan_link_html(s_name, label="+ Plan")
+        spots_html_parts.append(
+            _compact_html(
+                f"""
+                <div class="spot-row">
+                    <div class="spot-row-top">
+                        <span class="spot-name">{html.escape(s_name)}</span>
+                        <span class="spot-score">{heat_score}/100</span>
+                    </div>
+                    <div class="spot-meta">{html.escape(s_state)} · {html.escape(s_cat)}{r_txt} · ~{format_indian_compact(s_vis)}/mo</div>
+                    <div class="heat-bar-track"><div class="heat-bar-fill" style="width:{heat_score}%;"></div></div>
+                    <div class="spot-meta" style="color:#4C1D95;margin-bottom:0.22rem;">⏰ {html.escape(bt_short)} · 🤫 {html.escape(qt_short)}</div>
+                    <div class="spot-actions">{maps_a}{plan_a}</div>
+                </div>
+                """
+            )
+        )
+
+    pulse_html = _compact_html(
+        f"""
+        <div class="pulse-panel">
+            <span class="season-pill {meta['cls']}">{meta['season']}</span>
+            <div class="pulse-title">{html.escape(full_month)} in {html.escape(region_label)}</div>
+            <div class="pulse-weather">🌤️ {html.escape(str(meta['weather']))}</div>
+            <div class="pulse-stats">
+                <div>
+                    <div class="pulse-stat-val">{format_indian_compact(month_vis_sum)}</div>
+                    <div class="pulse-stat-lbl">{selected_month} Visits</div>
+                </div>
+                <div>
+                    <div class="pulse-stat-val">{format_indian_compact(dom_2025)}</div>
+                    <div class="pulse-stat-lbl">Domestic (2025)</div>
+                </div>
+                <div>
+                    <div class="pulse-stat-val">{format_indian_compact(forn_2025)}</div>
+                    <div class="pulse-stat-lbl">Foreign (2025)</div>
+                </div>
+            </div>
+            <div class="pulse-subhdr">Festivals &amp; Anchors</div>
+            <div>{anchors_html}</div>
+            <div class="pulse-subhdr">Data Provenance</div>
+            <div style="margin-bottom:0.25rem;">
+                {provenance_badge_html("official", f"{official_n} Footfall", "ASI FY 2024-25 & Shrine Board verified")}
+                {provenance_badge_html("triangulated", f"{tri_n} Reviews", "Google Maps, MakeMyTrip, 50 Best & travel guides")}
+                {provenance_badge_html("estimated", f"{len(filtered) - official_n} Monthly", "MoT 2025 state baseline + IMD seasonality")}
+            </div>
+            <div class="pulse-subhdr">Top Favorite Spots ({len(filtered):,} shown)</div>
+            {''.join(spots_html_parts)}
+        </div>
+        """
+    )
+    st.markdown(pulse_html, unsafe_allow_html=True)
+
+# ───────────────────────── SECTION 2: MOST TRENDING ON INSTAGRAM ─────────────────────────
+st.markdown(
+    '<div class="section-kicker">📸 Most Trending on Instagram <span class="section-pill-tag">Reel-Worthy Picks</span></div>',
+    unsafe_allow_html=True,
+)
+ig_hdr_l, ig_hdr_r = st.columns([2.2, 1.0])
+with ig_hdr_l:
+    st.caption("Curated viral photo & reel spots across India — zero fabricated post counts. Click **✈️ Add to Tour Plan** to jump straight into Trip Planner with that stop queued.")
+with ig_hdr_r:
+    ig_scope = st.radio(
+        "Instagram Trending scope",
+        ["All India (32)", "Show top 9", "Match filters"],
+        index=1,
         horizontal=True,
         label_visibility="collapsed",
     )
 
-work_cards = filtered.copy()
-if sort_mode == "Highest Rated" and "rating_score" in work_cards.columns:
-    top_cards = work_cards.sort_values(
-        ["rating_score", "review_count", vis_col if has_vis else ff_col, "name"],
-        ascending=[False, False, False, True],
-    ).head(6)
+insta_df = df[df["is_insta_trending"]].copy() if ig_scope != "Match filters" else filtered[filtered["is_insta_trending"]].copy()
+if insta_df.empty:
+    st.info("No Instagram-trending spots match the active filters. Switch to **All India (32)** to browse them all.")
 else:
-    sort_col = vis_col if has_vis else ff_col
-    top_cards = work_cards.sort_values([sort_col, "rating_score", "name"], ascending=[False, False, True]).head(6)
+    if vis_col in insta_df.columns:
+        insta_df = insta_df.sort_values([vis_col, "rating_score", "name"], ascending=[False, False, True])
+    if ig_scope == "Show top 9":
+        insta_df = insta_df.head(9)
 
-cols = st.columns(3)
-for i, (_, r) in enumerate(top_cards.iterrows()):
-    with cols[i % 3]:
-        badges = (
-            provenance_badge_html(r["footfall_status"], "Footfall", str(r["footfall_source"]))
-            + provenance_badge_html(r.get("rating_status", "estimated"), "Rating", str(r.get("rating_source", "")))
-        )
-        r_pill = rating_pill_html(
-            r.get("rating_score"),
-            int(r.get("review_count", 0) or 0),
-            str(r.get("rating_status", "estimated")),
-            str(r.get("rating_source", "")),
-        )
-        vis_txt = f"~{format_visitors(r[vis_col])}/mo" if has_vis else f"{int(r[ff_col])}/5"
-        off_txt = (
-            f" · {format_visitors(r['annual_visitors_official'])}/yr official"
-            if str(r["footfall_status"]) == "official" and r["annual_visitors_official"] == r["annual_visitors_official"]
-            else ""
-        )
-        gmaps_btn = google_maps_link_html(str(r["name"]), str(r["state"]))
-        st.markdown(
-            f"""
-            <div class="travel-card {'accent' if i % 2 == 0 else ''}">
-                <h4>{html.escape(str(r['name']))}</h4>
-                <div class="travel-meta">{html.escape(str(r['state']))} · {html.escape(str(r['category']).title())} · {r_pill} · <b>{vis_txt}</b>{off_txt}</div>
-                <div class="travel-desc">{html.escape(str(r['description']))}</div>
-                <div>{badges}</div>
-                <div class="card-actions">
-                    <span class="source-note" style="margin:0;">Mid: <b>{format_inr(r['cost_mid_range'])}/day</b> · Best: {html.escape(str(r['best_months']).replace('|', ', '))}</span>
-                    {gmaps_btn}
+    if st.session_state["trip_plan_picks"]:
+        queued_str = ", ".join(st.session_state["trip_plan_picks"][:5])
+        more = f" +{len(st.session_state['trip_plan_picks']) - 5} more" if len(st.session_state["trip_plan_picks"]) > 5 else ""
+        st.success(f"✈️ Queued for your Tour Plan: **{queued_str}{more}** — open **Trip Planner** in the sidebar to route them.")
+
+    ig_cols = st.columns(3)
+    for i, (_, ir) in enumerate(insta_df.iterrows()):
+        with ig_cols[i % 3]:
+            i_name = str(ir["name"])
+            i_state = str(ir["state"])
+            i_hook = str(ir.get("insta_vibe_hook", "") or ir["description"])
+            i_spot = str(ir.get("insta_reel_spot", "") or "Golden-hour viewpoint")
+            r_pill = rating_pill_html(
+                ir.get("rating_score"),
+                int(ir.get("review_count", 0) or 0),
+                str(ir.get("rating_status", "estimated")),
+                str(ir.get("rating_source", "")),
+            )
+            t_strip = timing_note_html(str(ir.get("best_time_of_day", "")), str(ir.get("least_crowded_time", "")))
+            gmaps_a = google_maps_link_html(i_name, i_state, label="Maps ↗")
+            card_html = _compact_html(
+                f"""
+                <div class="insta-card">
+                    <span class="insta-badge">#InstaTrending</span> {r_pill}
+                    <div class="insta-title">{html.escape(i_name)}</div>
+                    <div class="travel-meta" style="margin-bottom:0.2rem;">{html.escape(i_state)} · {html.escape(str(ir['category']).title())}</div>
+                    <div class="insta-hook">{html.escape(i_hook)}</div>
+                    <div class="insta-spot">🎬 Reel spot: {html.escape(i_spot)}</div>
+                    {t_strip}
+                    <div class="card-actions" style="margin-top:0.35rem;padding-top:0.38rem;">
+                        {gmaps_a}
+                    </div>
                 </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+                """
+            )
+            st.markdown(card_html, unsafe_allow_html=True)
+            already = i_name in st.session_state["trip_plan_picks"]
+            b1, b2 = st.columns([1.35, 1.0])
+            with b1:
+                if st.button(
+                    "✈️ Add to Tour Plan",
+                    key=f"ig_go_{ir['id']}",
+                    type="primary",
+                    use_container_width=True,
+                ):
+                    if i_name not in st.session_state["trip_plan_picks"]:
+                        st.session_state["trip_plan_picks"].append(i_name)
+                    st.session_state["_added_banner"] = i_name
+                    st.switch_page("pages/5_Trip_Planner.py")
+            with b2:
+                if st.button(
+                    "✓ Queued" if already else "➕ Queue",
+                    key=f"ig_q_{ir['id']}",
+                    disabled=already,
+                    use_container_width=True,
+                ):
+                    st.session_state["trip_plan_picks"].append(i_name)
+                    st.rerun()
 
 st.divider()
 
-# Nearby Restaurants, Hotels & Nightlife — ordered by review/rating score!
-st.subheader("🍽️ Top-Rated Nearby Restaurants, Hotels & Nightlife")
-dest_choices = sorted(filtered[filtered["record_type"] == "destination"]["name"].unique().tolist())
-if not dest_choices:
-    dest_choices = sorted(filtered["name"].unique().tolist())
+# ───────────────────────── SECTION 3: PREDICTIVE CONGESTION FORECASTER ─────────────────────────
+st.markdown(
+    '<div class="section-kicker">🔮 Predictive Congestion Forecaster <span class="section-pill-tag">Today &amp; Future Dates</span></div>',
+    unsafe_allow_html=True,
+)
+st.caption(
+    "Honest note: real-time cellular crowd telemetry requires paid/restricted APIs. This free **Modeled Forecast** combines "
+    "monthly seasonality, category hourly curves, weekends, Indian public holidays, and optional zero-key Open-Meteo weather (next 14 days)."
+)
 
+fc_choices = sorted(filtered[filtered["record_type"] == "destination"]["name"].unique().tolist()) or sorted(filtered["name"].unique().tolist())
+fc_default = 0
+for pref in ("Taj Mahal", "Hawa Mahal & Pink City, Jaipur", "Varanasi Ghats", "Amber Fort, Jaipur"):
+    if pref in fc_choices:
+        fc_default = fc_choices.index(pref)
+        break
+
+today_ist = dt.date.today()
+fc1, fc2, fc3 = st.columns([1.8, 1.0, 1.0])
+with fc1:
+    fc_place_name = st.selectbox("Location to forecast", fc_choices, index=fc_default, key="fc_place_select")
+with fc2:
+    fc_date = st.date_input(
+        "Target date",
+        value=today_ist,
+        min_value=today_ist,
+        max_value=today_ist + dt.timedelta(days=365),
+        key="fc_date_input",
+    )
+with fc3:
+    use_live_wx = st.toggle(
+        "Include live Open-Meteo weather",
+        value=False,
+        help="Optional free weather lookup for dates within 14 days (silently skips if offline or beyond 14 days).",
+    )
+
+fc_row = filtered[filtered["name"] == fc_place_name].iloc[0]
+wx_data = None
+if use_live_wx and (fc_date - today_ist).days <= 14:
+    with st.spinner("Fetching free Open-Meteo forecast..."):
+        wx_data = fetch_open_meteo_weather(float(fc_row["latitude"]), float(fc_row["longitude"]), fc_date)
+
+forecast = forecast_hourly_congestion(fc_row, fc_date, weather_info=wx_data)
+outlook = forecast_7day_outlook(fc_row, fc_date)
+
+st.markdown(
+    _compact_html(
+        f"""
+        <div style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;margin:0.35rem 0 0.5rem 0;">
+            <span class="prov-badge" style="background:{forecast['status_color']}22;color:{forecast['status_color']};border:1px solid {forecast['status_color']};font-size:0.78rem;padding:0.2rem 0.68rem;">
+                {forecast['status_label']} · Index {forecast['day_congestion_index']}/100
+            </span>
+            <span class="prov-badge prov-modeled">{html.escape(forecast['provenance'])}</span>
+            <span class="tag-chip">Peak: <b>{forecast['peak_hour_label']}</b> ({forecast['peak_score']}/100)</span>
+            <span class="tag-chip">Quietest: <b>{forecast['quietest_hour_label']}</b> ({forecast['quietest_score']}/100)</span>
+            {google_maps_link_html(str(fc_row['name']), str(fc_row['state']), label='Check Live Busyness on Google Maps ↗')}
+        </div>
+        """
+    ),
+    unsafe_allow_html=True,
+)
+st.plotly_chart(
+    congestion_hourly_chart(forecast, str(fc_row["name"]), fc_date.strftime("%a %d %b %Y")),
+    use_container_width=True,
+)
+
+outlook_tiles = "".join(
+    _compact_html(
+        f"""
+        <div class="outlook-day">
+            <div class="outlook-day-name">{html.escape(d['day_short'])}</div>
+            <div class="outlook-day-date">{html.escape(d['date_short'])}</div>
+            <div class="outlook-score" style="color:{d['color']};">{d['score']}</div>
+            <div class="outlook-lbl" style="color:{d['color']};">{html.escape(d['status'])}</div>
+        </div>
+        """
+    )
+    for d in outlook
+)
+st.markdown(f'<div class="outlook-strip">{outlook_tiles}</div>', unsafe_allow_html=True)
+st.caption("Forecast drivers: " + " · ".join(forecast["factors"]))
+
+st.divider()
+
+# ───────────────────────── SECTION 4: NEARBY RESTAURANTS, HOTELS & NIGHTLIFE ─────────────────────────
+st.markdown(
+    '<div class="section-kicker">🍽️ Top-Rated Nearby Restaurants, Hotels &amp; Nightlife <span class="section-pill-tag">Active Venues Only</span></div>',
+    unsafe_allow_html=True,
+)
+dest_choices = fc_choices
 default_anchor_idx = 0
 for pref in ("Taj Mahal", "Agra Fort", "Amber Fort, Jaipur", "Gateway of India & Marine Drive, Mumbai"):
     if pref in dest_choices:
@@ -222,8 +466,8 @@ nearby_df = get_nearby_osm_pois(
     sort_by="rating" if sort_choice == "Rating score" else "distance",
 )
 source_caption = (
-    "Ordered by triangulated open-source review scores (Google Maps, MakeMyTrip, Booking.com, Asia's 50 Best, 30 Best Bars India & travel guides) "
-    "paired with cached OpenStreetMap venues."
+    "Ordered by verified open-source review scores (Google Maps, MakeMyTrip, Booking.com, Asia's 50 Best, 30 Best Bars India & guides). "
+    "Permanently closed/sealed venues flagged during audit have been removed."
 )
 
 if live_btn:
@@ -248,7 +492,14 @@ if nearby_df.empty:
 else:
     nm_col, nt_col = st.columns([1.15, 1.1])
     with nm_col:
-        st_folium(build_nearby_osm_map(anchor_row, nearby_df), height=400, width=None, use_container_width=True, returned_objects=[])
+        st_folium(
+            build_nearby_osm_map(anchor_row, nearby_df),
+            height=400,
+            width=None,
+            use_container_width=True,
+            returned_objects=[],
+            key="explore_nearby_map",
+        )
         st.caption(source_caption)
     with nt_col:
         display_near = nearby_df.copy()
@@ -274,13 +525,19 @@ else:
             },
         )
 
-    # Top 6 highest-rated nearby venue cards with clickable Google Maps links & zero OSM IDs
     st.markdown("#### Best-Rated Picks Nearby")
+    cat_default_times = {
+        "restaurants": ("12:30–1:30 PM or 7:00–8:15 PM", "3:00–6:00 PM / 12 PM early"),
+        "hotels": ("Check-in 2–4 PM; pool 7–9:30 AM", "Sun–Wed stays"),
+        "pubs": ("6:30–9:30 PM sunset & happy hour", "5:30–7:30 PM Mon–Thu"),
+        "clubs": ("10:30 PM–1:30 AM peak DJ sets", "9:00–10:30 PM / Thu nights"),
+    }
     vc = st.columns(3)
     for i, (_, vr) in enumerate(nearby_df.head(6).iterrows()):
         with vc[i % 3]:
             v_state = str(vr.get("state") or anchor_row["state"])
-            v_cat = str(vr["category"]).title()
+            v_cat_raw = str(vr["category"]).lower()
+            v_cat = v_cat_raw.title()
             r_pill = rating_pill_html(
                 vr.get("rating_score"),
                 int(vr.get("review_count", 0) or 0),
@@ -296,6 +553,8 @@ else:
             if not highlight or highlight.lower() == "nan":
                 cuisine_txt = str(vr.get("cuisine_or_type") or v_cat).replace("_", " ").title()
                 highlight = f"{v_cat} serving {cuisine_txt}, {vr['distance_km']:.1f} km from {anchor_name}."
+            bt, qt = cat_default_times.get(v_cat_raw, ("12–2 PM & 7–9 PM", "Midweek afternoons"))
+            t_strip = timing_note_html(bt, qt)
             gmaps_btn = google_maps_link_html(str(vr["name"]), v_state)
             st.markdown(
                 f"""
@@ -303,6 +562,7 @@ else:
                     <h4>{html.escape(str(vr['name']))}</h4>
                     <div class="travel-meta">{r_pill} · {html.escape(v_cat)} · {vr['distance_km']:.1f} km away</div>
                     <div class="travel-desc">{html.escape(highlight)}</div>
+                    {t_strip}
                     <div class="card-actions">
                         {r_badge}
                         {gmaps_btn}
@@ -311,3 +571,13 @@ else:
                 """,
                 unsafe_allow_html=True,
             )
+
+# Play Year autoplay step (runs ONLY when user explicitly clicked Play Year; auto-stops at Dec)
+if st.session_state["play_year"]:
+    cur_idx = MONTHS.index(st.session_state["explore_month"])
+    if cur_idx < len(MONTHS) - 1:
+        time.sleep(1.3)
+        st.session_state["explore_month"] = MONTHS[cur_idx + 1]
+        st.rerun()
+    else:
+        st.session_state["play_year"] = False

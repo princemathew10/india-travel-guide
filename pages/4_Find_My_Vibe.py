@@ -17,6 +17,8 @@ from src.ui.styles import (
     provenance_badge_html,
     rating_pill_html,
     render_hero,
+    timing_note_html,
+    tour_plan_link_html,
 )
 from src.vibe_matcher import VIBE_OPTIONS, match_vibes
 
@@ -117,7 +119,9 @@ with list_col:
             str(r.get("rating_status", "estimated")),
             str(r.get("rating_source", "")),
         )
+        t_strip = timing_note_html(str(r.get("best_time_of_day", "")), str(r.get("least_crowded_time", "")))
         gmaps_btn = google_maps_link_html(str(r["name"]), str(r["state"]))
+        plan_btn = tour_plan_link_html(str(r["name"]), label="+ Plan")
         sc = float(r["match_score"])
         st.markdown(
             f"""
@@ -125,9 +129,10 @@ with list_col:
                 <h4>#{rank_i} {html.escape(str(r['name']))} <span class="score-pill" style="float:right;">{sc:.0f}%</span></h4>
                 <div class="travel-meta">{html.escape(str(r['state']))} · {html.escape(str(r['category']).title())} · {r_pill} · {html.escape(str(r['weather_profile']))} · Mid: {format_inr(r['cost_mid_range'])}/day</div>
                 <div class="travel-desc"><b>Matched:</b> {html.escape(str(r['matched_traits'] or '—'))} <br/><span style="color:#64748B;font-size:0.82rem;">{html.escape(str(r['score_summary']))}</span></div>
+                {t_strip}
                 <div class="card-actions">
                     <div>{badges}</div>
-                    {gmaps_btn}
+                    <span class="action-pills">{gmaps_btn}{plan_btn}</span>
                 </div>
             </div>
             """,

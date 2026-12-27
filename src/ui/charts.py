@@ -1,4 +1,4 @@
-"""Reusable Plotly visualization builders for the India Travel Guide dashboard."""
+"""Reusable Plotly visualization builders for the India Travel Guide dashboard (Gen-Z palette)."""
 
 from __future__ import annotations
 
@@ -11,11 +11,13 @@ import plotly.graph_objects as go
 from src.data_loader import AGE_GROUP_COLS
 
 COMMON_LAYOUT = dict(
-    paper_bgcolor="rgba(255,255,255,0.84)",
-    plot_bgcolor="rgba(248,250,252,0.75)",
-    font=dict(family="Inter, sans-serif", color="#0F172A"),
-    margin=dict(l=16, r=16, t=46, b=18),
+    paper_bgcolor="rgba(255,255,255,0.82)",
+    plot_bgcolor="rgba(248,247,255,0.72)",
+    font=dict(family="Inter, sans-serif", color="#111827"),
+    margin=dict(l=16, r=16, t=48, b=20),
 )
+
+GENZ_SCALE = ["#14B8A6", "#6366F1", "#EC4899", "#F43F5E"]
 
 
 def state_official_tourism_chart(states_df: pd.DataFrame, metric: str = "dtv_2025", top_n: int = 15) -> go.Figure:
@@ -35,7 +37,7 @@ def state_official_tourism_chart(states_df: pd.DataFrame, metric: str = "dtv_202
         title=short_title,
         labels={"scaled": label, "state": ""},
         color="scaled",
-        color_continuous_scale=["#0F6E6E", "#F4A261", "#D9532F"],
+        color_continuous_scale=GENZ_SCALE,
     )
     fig.update_layout(**COMMON_LAYOUT, height=430, coloraxis_showscale=False, title_font_size=15)
     fig.update_traces(hovertemplate="%{y}: <b>%{x:,.2f}</b><extra></extra>")
@@ -47,7 +49,15 @@ def official_age_benchmark_chart(official_age_df: pd.DataFrame) -> go.Figure:
         return go.Figure()
     latest = official_age_df.sort_values("year").iloc[-1]
     yr = int(latest["year"])
-    bands = ["0–14 yrs", "15–24 yrs", "25–34 yrs", "35–44 yrs", "45–54 yrs", "55–64 yrs", "65+ yrs"]
+    bands = [
+        "Kids (Gen Alpha)",
+        "Gen Z",
+        "Young Millennials",
+        "Core Millennials",
+        "Gen X",
+        "Young Boomers",
+        "Seniors",
+    ]
     vals = [
         float(latest["age_0_14_pct"]),
         float(latest["age_15_24_pct"]),
@@ -60,14 +70,14 @@ def official_age_benchmark_chart(official_age_df: pd.DataFrame) -> go.Figure:
     fig = px.bar(
         x=bands,
         y=vals,
-        title=f"Official MoT National Benchmark: {yr} Foreign Tourist Arrivals by Age Group (%)",
-        labels={"x": "Age Bracket", "y": "Share of FTAs (%)"},
+        title=f"Official MoT National Benchmark: {yr} Foreign Tourist Arrivals by Generation (%)",
+        labels={"x": "Generation Cohort (MoT Brackets)", "y": "Share of FTAs (%)"},
         color=vals,
-        color_continuous_scale=["#0F6E6E", "#E9C46A", "#D9532F"],
+        color_continuous_scale=GENZ_SCALE,
         text=[f"{v:.1f}%" for v in vals],
     )
     fig.update_traces(textposition="outside")
-    fig.update_layout(**COMMON_LAYOUT, height=340, coloraxis_showscale=False, yaxis=dict(range=[0, max(vals) + 6]))
+    fig.update_layout(**COMMON_LAYOUT, height=350, coloraxis_showscale=False, yaxis=dict(range=[0, max(vals) + 6]))
     return fig
 
 
@@ -84,8 +94,8 @@ def age_category_heatmap(df: pd.DataFrame) -> go.Figure:
         grouped,
         text_auto=".1f",
         aspect="auto",
-        color_continuous_scale="YlOrRd",
-        title="Category × Age Group Share (%) [Estimated]",
+        color_continuous_scale="Purp",
+        title="Category × Generation Share (%) [Estimated]",
         labels=dict(x="", y="", color="%"),
     )
     fig.update_xaxes(tickmode="array", tickvals=labels, ticktext=labels)
@@ -93,7 +103,7 @@ def age_category_heatmap(df: pd.DataFrame) -> go.Figure:
     return fig
 
 
-def age_destination_heatmap(df: pd.DataFrame, sort_age_label: str = "18-25", top_n: int = 20) -> go.Figure:
+def age_destination_heatmap(df: pd.DataFrame, sort_age_label: str = "Gen Z", top_n: int = 20) -> go.Figure:
     if df.empty:
         return go.Figure()
     cols = list(AGE_GROUP_COLS.values())
@@ -108,12 +118,52 @@ def age_destination_heatmap(df: pd.DataFrame, sort_age_label: str = "18-25", top
         mat,
         text_auto=".1f",
         aspect="auto",
-        color_continuous_scale="Tealrose",
-        title=f"Top {len(mat)} for '{sort_age_label}' × Age (%) [Estimated]",
+        color_continuous_scale="Magenta",
+        title=f"Top {len(mat)} for '{sort_age_label}' × Generation (%) [Estimated]",
         labels=dict(x="", y="", color="%"),
     )
     fig.update_xaxes(tickmode="array", tickvals=labels, ticktext=labels)
     fig.update_layout(**COMMON_LAYOUT, height=max(420, 26 * len(mat) + 100), title_font_size=15)
+    return fig
+
+
+def congestion_hourly_chart(forecast: dict[str, Any], place_name: str, date_label: str) -> go.Figure:
+    """Render hourly 6 AM–11 PM modeled congestion bar chart with status colours."""
+    hourly = forecast.get("hourly", [])
+    if not hourly:
+        return go.Figure()
+    x_labels = [h["hour_label"] for h in hourly]
+    y_vals = [h["score"] for h in hourly]
+    colors = [h["color"] for h in hourly]
+    statuses = [h["status"] for h in hourly]
+
+    fig = go.Figure(
+        data=[
+            go.Bar(
+                x=x_labels,
+                y=y_vals,
+                marker_color=colors,
+                marker_line_width=0,
+                text=[f"{v}" for v in y_vals],
+                textposition="outside",
+                textfont=dict(size=10, color="#334155"),
+                customdata=statuses,
+                hovertemplate="<b>%{x}</b><br>Congestion: %{y}/100 (%{customdata})<extra></extra>",
+            )
+        ]
+    )
+    fig.update_layout(
+        paper_bgcolor="rgba(255,255,255,0.88)",
+        plot_bgcolor="rgba(248,247,255,0.72)",
+        font=dict(family="Inter, sans-serif", color="#111827"),
+        margin=dict(l=16, r=16, t=48, b=28),
+        title=f"Hourly Congestion Forecast — {place_name} ({date_label})",
+        title_font_size=15,
+        yaxis=dict(title="Index (0–100)", range=[0, 110], gridcolor="rgba(124,58,237,0.08)"),
+        xaxis=dict(title="", tickangle=-30),
+        height=310,
+        bargap=0.22,
+    )
     return fig
 
 
@@ -135,7 +185,7 @@ def trip_cost_breakdown_chart(cost_breakdown: dict[str, Any]) -> go.Figure:
             name="Low Estimate (₹)",
             x=cats,
             y=mins,
-            marker_color="#0F6E6E",
+            marker_color="#6366F1",
             hovertemplate="%{x} Min: <b>₹%{y:,.0f}</b><extra></extra>",
         )
     )
@@ -144,14 +194,14 @@ def trip_cost_breakdown_chart(cost_breakdown: dict[str, Any]) -> go.Figure:
             name="High Estimate (₹)",
             x=cats,
             y=maxs,
-            marker_color="#D9532F",
+            marker_color="#EC4899",
             hovertemplate="%{x} Max: <b>₹%{y:,.0f}</b><extra></extra>",
         )
     )
     fig.update_layout(
-        paper_bgcolor="rgba(255,255,255,0.84)",
-        plot_bgcolor="rgba(248,250,252,0.75)",
-        font=dict(family="Inter, sans-serif", color="#0F172A"),
+        paper_bgcolor="rgba(255,255,255,0.85)",
+        plot_bgcolor="rgba(248,247,255,0.72)",
+        font=dict(family="Inter, sans-serif", color="#111827"),
         margin=dict(l=16, r=16, t=48, b=52),
         barmode="group",
         title="Cost Range by Bucket (Total INR)",

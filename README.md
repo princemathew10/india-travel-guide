@@ -1,6 +1,6 @@
 # 🧭 India Travel Guide
 
-An interactive multi-page **Streamlit** travel dashboard covering **643 real Indian destinations & curated venues** across **all 28 States and 8 Union Territories (36 total)** and **all 14 categories**, powered exclusively by free open data and zero paid API keys.
+An interactive multi-page **Streamlit** travel dashboard featuring a **Gen-Z pastel aura theme**, covering **734 active Indian destinations & curated venues** across **all 28 States and 8 Union Territories (36 total, minimum 8 places per State/UT)** and **all 14 categories** — powered exclusively by free open data and zero paid API keys.
 
 [**Link to Dashboard**](https://princemathew10-india-travel-guide-app-hpfizq.streamlit.app/)
 
@@ -10,46 +10,47 @@ An interactive multi-page **Streamlit** travel dashboard covering **643 real Ind
 
 ## ✨ Highlights
 
-- **643 mapped places** (`391` curated sightseeing destinations + `252` top-rated hospitality & nightlife venues)
-- **1,212 cached hospitality & nightlife POIs** in `data/osm_pois.csv` (`124` triangulated open-source ratings + OpenStreetMap venues) for fast nearby lookups across `restaurants`, `hotels`, `pubs`, and `clubs`
+- **734 active mapped places** (`484` curated sightseeing destinations + `250` top-rated hospitality & nightlife venues) — expanded across sparse regions so **every State & UT has at least 8 places**
+- **1,206 active hospitality & nightlife POIs** in `data/osm_pois.csv` (`136` triangulated open-source venue ratings + `8` verified landmarks = `144` triangulated ratings in `data/destinations.csv`); **19 permanently closed/sealed & non-venue OSM entries purged** during audit (including GCZMA-sealed Curlies Anjuna, Club Westend, The Finch, and FashionTV)
 - **All 36 States & Union Territories** and **all 14 categories**: `nature`, `beaches`, `mountains`, `deserts`, `wildlife`, `heritage and monuments`, `religious`, `adventure`, `offbeat`, `festivals`, `restaurants`, `hotels`, `pubs`, `clubs`
-- **Default Official-Boundary OpenStreetMap View Across All Pages**: Every map defaults to **`OpenStreetMap (Streets)`** overlaid with **`India Official Boundaries (36 States/UTs)`** (`data/india_states_official.geojson`, complete J&K, Ladakh & Arunachal Pradesh), with optional Esri relief layers in the switcher
-- **Pure Visitor-Volume Heatmap**: The Explore page opens with a full-width heatmap weighted strictly by **monthly visitor counts** (no official/estimated legend coloring, and `Places (Clustered)` unchecked by default for an unobstructed view)
-- **Triangulated Review Scores & Rating-Ordered Picks**: Nearby restaurants, hotels, pubs, and clubs are sorted by **review/rating score descending**, pairing verified open-source ratings (`Triangulated` — Google Maps public listings, MakeMyTrip, Booking.com, Goibibo, Agoda, Asia's/World's 50 Best 2026, India's 30 Best Bars 2026, TasteAtlas & travel guides) with transparent metadata baselines (`Estimated`) for unreviewed OSM entries
-- **Clickable Google Maps Links Everywhere**: Every place card, itinerary stop, nearby venue card, table, and map popup includes a direct clickable **`📍 Google Maps ↗`** link — with zero raw OSM IDs displayed in the UI
-- **Strict Provenance Discipline**: Footfall, age-group, and daily-cost figures carry explicit **`Official`** (green) or **`Estimated`** (amber) labels, while review ratings distinguish **`Triangulated`** (sky-blue) from **`Estimated`** (amber)
-- **Editable Cost Assumptions**: Customize all daily stay, food, local travel, activities, tier, seasonal, and intercity transport assumptions in `config/cost_assumptions.yaml`
+- **Gen-Z Pastel Aura Aesthetic**: Soft lavender/mint/coral aura mesh over `#F8F7FF`, midnight-indigo-to-violet sidebar (`#13112B` → `#4C1D95`), electric violet-magenta-coral hero banners, and `Space Grotesk` + `Plus Jakarta Sans` + `Inter` typography
+- **Explore Redesign — Horizontal Month Bar & Monthly Pulse Panel**: No KPI cards at the top; opens straight onto a rounded 12-month bar with **`▶ Play Year`** and compact Indian visitor totals (`Cr`/`L`), above a 2-column split with **`OpenStreetMap (Streets)`** + **`India Official Boundaries (36 States/UTs)`** pure visitor-volume HeatMap (`Places (Clustered)` unchecked by default) and a frosted **Monthly Pulse** panel (season pill, weather range, 3-column stat box, Festivals & Anchors, Data Provenance & Top Favorite Spots with `XX/100` heat bars)
+- **32 Instagram Trending Spots with 1-Click Tour Planning**: Curated reel-worthy destinations with vibe hooks, reel photo spots, best/quietest times, clickable Google Maps links, and **`✈️ Add to Tour Plan`** / **`➕ Queue`** buttons wired directly into Trip Planner (plus `?add=<place>` deep links)
+- **Best Time of Day & Least Crowded Time**: Concise timing guidance displayed across Explore cards, Instagram cards, Who Travels Where, My Travels, Find My Vibe, Trip Planner day expanders, and Folium map popups
+- **Predictive Congestion Forecaster (`src/congestion.py`)**: Free hourly (6 AM–11 PM) & 7-day modeled crowd forecasts for today and up to 1 year ahead combining seasonality, category visiting curves, weekends, Indian public holidays (2026–2027), and optional zero-key **Open-Meteo** 14-day weather — transparently labeled **`Modeled Forecast (not live cellular telemetry)`** alongside direct Google Maps live-busyness links
+- **Generational Cohort Labels**: Renamed numerical age brackets to **`Gen Z`**, **`Millennials`**, **`Gen X`**, **`Boomers & Seniors`**, and **`Families & Kids`** (plus **`Kids (Gen Alpha)`** in the official MoT FTA benchmark chart)
+- **Strict Provenance Discipline & Zero Leaked OSM IDs**: Footfall, cohort, and daily-cost figures carry explicit **`Official`** (green) or **`Estimated`** (amber) labels; review scores distinguish **`Triangulated`** (sky-blue) from **`Estimated`** (amber); modeled congestion carries **`Modeled`** (violet)
 
 ---
 
 ## 📸 Screenshots
 
-| Overview Dashboard | 1. Explore — Full-Width Visitor HeatMap |
+| Overview Dashboard | 1. Explore — Visitor HeatMap & Official Borders |
 | :---: | :---: |
 | ![Overview](assets/screenshots/overview.png) | ![Explore Map](assets/screenshots/explore.png) |
 
-| 1. Explore — Rating-Ordered Nearby Venues | 2. Who Travels Where |
+| 1. Explore — Instagram Trending Picks | 1. Explore — Rating-Ordered Nearby Venues |
 | :---: | :---: |
-| ![Explore Nearby](assets/screenshots/explore_nearby.png) | ![Who Travels Where](assets/screenshots/who_travels_where.png) |
+| ![Explore Instagram Trending](assets/screenshots/explore_insta.png) | ![Explore Nearby](assets/screenshots/explore_nearby.png) |
 
-| 3. My Travels (5 Recommendations) | 4. Find My Vibe |
+| 2. Who Travels Where (Generational Cohorts) | 3. My Travels (5 Recommendations) |
 | :---: | :---: |
-| ![My Travels](assets/screenshots/my_travels.png) | ![Find My Vibe](assets/screenshots/find_my_vibe.png) |
+| ![Who Travels Where](assets/screenshots/who_travels_where.png) | ![My Travels](assets/screenshots/my_travels.png) |
 
-| 5. Trip Planner & Cost Split |
-| :---: |
-| ![Trip Planner](assets/screenshots/trip_planner.png) |
+| 4. Find My Vibe | 5. Trip Planner & Cost Split |
+| :---: | :---: |
+| ![Find My Vibe](assets/screenshots/find_my_vibe.png) | ![Trip Planner](assets/screenshots/trip_planner.png) |
 
 ---
 
 ## 🗺️ Pages Overview
 
-1. **Overview (`app.py`)** — Headline KPIs, official Ministry of Tourism 2025 state/UT bar chart (DTV & FTV), `Official` / `Triangulated` / `Estimated` transparency summary, and quick links to all 5 pages.
-2. **Explore (`pages/1_Explore.py`)** — Month selector (`Jan`–`Dec`), full-width **`OpenStreetMap (Streets)`** map with **complete official India boundaries** and **pure visitor-volume HeatMap** (`Places (Clustered)` unchecked by default), featured highlight cards with star ratings, monthly visitor estimates & Google Maps links, and **Top-Rated Nearby Restaurants, Hotels & Nightlife** ordered by rating score descending with clickable Google Maps links and optional live OSM fallback.
-3. **Who Travels Where (`pages/2_Who_Travels_Where.py`)** — Official MoT 2024 national FTA age-group benchmark chart paired with **Age Group × Category** and **Age Group × Destination** Plotly heatmaps (`Estimated`), age-group filter (`18-25`, `26-35`, `36-50`, `51+`, `Families`), and place cards with ratings & Google Maps links.
-4. **My Travels (`pages/3_My_Travels.py`)** — Searchable multi-select visited tracker with **Save / Upload CSV** persistence, upcoming month selector, **5 unvisited recommendations** scored on season, weather, crowds & similarity with plain-English explanations & Google Maps links, and an OpenStreetMap + official India borders map.
-5. **Find My Vibe (`pages/4_Find_My_Vibe.py`)** — Multi-select controls across 10 vibe dimensions (`Calm/Party`, `Less/More crowded`, `Beach/Mountain/Desert/Forest`, `Legacy/Offbeat`, `Adventure/Relaxation`, `Solo/Couple/Friends/Family`, `Spiritual/Food/Nightlife/Wildlife`, `Weather`, `Budget`, `Accessibility` + optional month), showing ranked match scores (`0–100%`), ratings & clickable Google Maps links on the map, cards, and table.
-6. **Trip Planner (`pages/5_Trip_Planner.py`)** — Pick destinations, start city, travel month, days, travellers, and luxury level (`Budget`, `Mid-range`, `Premium`, `Luxury`). Runs Haversine nearest-neighbor + 2-opt route optimization, triggers pacing warnings when overpacked, splits costs into **Transport, Stay, Food, Local Travel & Activities**, renders a day-wise itinerary with clickable Google Maps links for every stop and its highest-rated nearby stays/restaurants, and exports the plan as CSV.
+1. **Overview (`app.py`)** — Headline KPIs (`734` active places, `36/36` States & UTs, `32` Insta Trending), official Ministry of Tourism 2025 state/UT bar chart (DTV & FTV), `Official` / `Triangulated` / `Modeled` / `Estimated` transparency guide, and quick links to all 5 pages.
+2. **Explore (`pages/1_Explore.py`)** — Horizontal **`▶ Play Year`** + 12-month bar (`Jan`–`Dec`), 2-column **`OpenStreetMap (Streets)`** official-boundary pure visitor-volume HeatMap + frosted **Monthly Pulse** panel (with `XX/100` Top Favorite Spots), **32 Most Trending on Instagram** cards with **`✈️ Add to Tour Plan`** & **`➕ Queue`**, **Predictive Congestion Forecaster** (hourly curve + 7-day outlook + optional Open-Meteo weather), and **Top-Rated Nearby Restaurants, Hotels & Nightlife** (active venues only, sorted by rating descending).
+3. **Who Travels Where (`pages/2_Who_Travels_Where.py`)** — Official MoT 2024 national FTA benchmark mapped to generational cohorts (`Kids (Gen Alpha)`, `Gen Z`, `Young/Core Millennials`, `Gen X`, `Young Boomers`, `Seniors`), paired with **Category × Generation** and **Destination × Generation** Plotly heatmaps (`Estimated`), timing strips, and **`+ Plan`** / Google Maps pills.
+4. **My Travels (`pages/3_My_Travels.py`)** — Searchable multi-select visited tracker with **Save / Upload CSV** persistence, upcoming month selector, **5 unvisited recommendations** scored on season, weather, crowds & similarity with plain-English explanations, best/quietest times, **`+ Plan`** & Google Maps links, and an OpenStreetMap + official India borders map.
+5. **Find My Vibe (`pages/4_Find_My_Vibe.py`)** — Multi-select controls across 10 vibe dimensions (`Calm/Party`, `Less/More crowded`, `Beach/Mountain/Desert/Forest`, `Legacy/Offbeat`, `Adventure/Relaxation`, `Solo/Couple/Friends/Family`, `Spiritual/Food/Nightlife/Wildlife`, `Weather`, `Budget`, `Accessibility` + optional month), showing ranked match scores (`0–100%`), timing strips, **`+ Plan`** & Google Maps links on the map, cards, and table.
+6. **Trip Planner (`pages/5_Trip_Planner.py`)** — Consumes queued stops & `?add=<place>` links from Explore/Insta Trending and other pages, lets users choose start city, travel month, days, travellers & luxury level (`Budget`–`Luxury`), runs Haversine nearest-neighbor + 2-opt route optimization, triggers pacing warnings when overpacked, splits costs into **Transport, Stay, Food, Local Travel & Activities**, renders day-wise itineraries with best/quietest visiting times & Google Maps links, and exports CSV.
 
 ---
 
@@ -73,6 +74,8 @@ pip install -r requirements-dev.txt
 pytest -v
 ```
 
+*(33 unit tests covering dataset integrity, sparse-region minimum coverage, closed-venue purging, Instagram Trending & timing fields, generational labels, predictive congestion modeling, recommendations, vibe matching, and trip planning.)*
+
 ### Regenerate Triangulated Reviews & Master Dataset
 
 Edit `config/cost_assumptions.yaml` anytime to adjust cost, tier, transit, or pacing assumptions. To rebuild datasets from source catalogs:
@@ -93,18 +96,21 @@ python3 scripts/build_dataset.py
 | Shrine Pilgrimage Figures (Vaishno Devi, Amarnath) | **Official** | J&K Economic Survey 2024–25 (Vaishno Devi: 94.56 lakh; Amarnath: 5.12 lakh pilgrims) |
 | National FTA Age-Group & Monthly Seasonality Baselines | **Official** | MoT *Data Compendium 2025*, Tables 2.6.1/2.6.2 (2001–2024) & Table 2.2.1 (Bureau of Immigration) -> `data/official_age_baseline.csv`, `data/official_monthly_seasonality.csv` |
 | India State/UT Boundaries (36 States/UTs) | **Survey of India–aligned** | Complete GeoJSON incl. J&K, Ladakh & Arunachal Pradesh (`data/india_states_official.geojson`) |
-| Restaurants, Hotels, Pubs & Clubs (`1,212` POIs) | **OpenStreetMap (ODbL) + Curated** | Extracted from Geofabrik `central-zone.osm.pbf` + Photon/Nominatim OSM queries + verified triangulated venues -> `data/osm_pois.csv` |
-| Review & Rating Scores (`124` venues + `6` landmarks) | **Triangulated** | Google Maps public reviews, MakeMyTrip, Goibibo, Booking.com, Agoda, Asia's/World's 50 Best 2026, India's 30 Best Bars 2026, TasteAtlas & travel guides -> `data/triangulated_reviews.csv` |
+| Restaurants, Hotels, Pubs & Clubs (`1,206` active POIs) | **OpenStreetMap (ODbL) + Curated** | Extracted from Geofabrik + Photon/Nominatim OSM queries + verified triangulated venues (19 closed/sealed & non-venue entries filtered) -> `data/osm_pois.csv` |
+| Review & Rating Scores (`136` venues + `8` landmarks) | **Triangulated** | Google Maps public reviews, MakeMyTrip, Goibibo, Booking.com, Agoda, Asia's/World's 50 Best 2026, India's 30 Best Bars 2026, TasteAtlas & travel guides -> `data/triangulated_reviews.csv` |
+| Instagram Trending (`32` spots) & Visiting Time Notes | **Curated** | Qualitative reel/photography highlights without fabricated post counts; landmark-specific & category best/quietest hours |
+| Hourly & 7-Day Congestion Forecast (`src/congestion.py`) | **Modeled Forecast** | Combines seasonality, category hourly curves, weekends, Indian public holidays (2026–2027), and optional zero-key Open-Meteo 14-day weather (not live cellular telemetry) |
 | Unreviewed Venue Baselines & Non-ticketed Monthly Visitors | **Estimated** | Monthly visitors derived from MoT 2025 state totals × tier weights × IMD seasonality; unreviewed OSM venues receive metadata-based baselines (`3.5–4.0`) with zero fabricated Google/TripAdvisor counts |
-| Destination & Category Age Shares | **Estimated** | Category travel-purpose profiles blended (85/15) with official 2024 MoT national FTA age-group shares (destination-level age censuses are not published) |
+| Destination & Category Cohort Shares | **Estimated** | Category travel-purpose profiles blended (85/15) with official 2024 MoT national FTA age-group shares (destination-level censuses are not published) |
 | Daily Cost Ranges (`Budget`–`Luxury`) | **Estimated** | Modeled from editable `config/cost_assumptions.yaml` + city-tier & seasonal multipliers (+ official ASI ticket fees of ₹40 Indian where applicable) |
 
 ### Known Limitations
+- **Live vs. Forecasted Congestion**: Real-time cellular crowd telemetry (e.g., Google Live Popular Times) requires paid/restricted APIs. The dashboard provides a transparent **Modeled Forecast** for today and future dates plus direct Google Maps links to inspect live busyness.
 - Uttar Pradesh's 2025 DTV figure (`155.74 crore`) includes the historic **Maha Kumbh Mela** surge at Prayagraj.
 - Delhi and Maharashtra 2025 state totals are provisional estimates published by MoT applying all-India growth rates to 2024.
 - DTV counts *visits per State/UT*, not unique individual travellers.
+- Permanently closed/sealed venues flagged during audit (e.g., GCZMA-sealed Curlies Anjuna, Club Westend, The Finch, FashionTV) and non-venue OSM spam have been removed; always verify local operating hours before travelling.
 - Because zero paid Google Places or TripAdvisor API keys are used, only publicly verified venues carry `Triangulated` review ratings and counts; remaining OpenStreetMap venues display `Estimated` baseline scores clearly labeled in the UI.
-- OpenStreetMap hospitality/nightlife coverage is denser in metros and popular hubs than in remote districts.
 
 ---
 
@@ -115,7 +121,7 @@ python3 scripts/build_dataset.py
    - **Repository:** `princemathew10/india-travel-guide`
    - **Branch:** `main`
    - **Main file path:** `app.py`
-3. Click **Deploy!** — no secrets or API keys are required, and all datasets/CSVs are already included inside `/data/`.
+3. Click **Deploy!** — no secrets or API keys are required, and all datasets/CSVs are already included inside `/data/`. Existing Streamlit Cloud deployments auto-update whenever commits land on `main`.
 
 ---
 
@@ -126,13 +132,13 @@ india-travel-guide/
 ├── app.py                              # Overview dashboard & multi-page entry point
 ├── pages/                              # Explore, Who Travels Where, My Travels, Find My Vibe, Trip Planner
 ├── config/cost_assumptions.yaml        # Editable INR cost, tier, transit & pacing assumptions
-├── data/                               # 643-place CSV, 1,212 POIs, triangulated reviews, GeoJSON & MoT/ASI tables
-├── scripts/                            # PDF parser, OSM extractor, triangulated reviews & dataset builder
-├── src/                                # Pure Python loaders, OSM client, recommender, vibe matcher, planner
-│   └── ui/                             # Editorial theme CSS/helpers, Folium map builders & Plotly charts
-├── tests/                              # pytest suite (25 tests covering data, maps, ratings, vibe & planner)
-├── assets/screenshots/                 # Refreshed verified app screenshots
-├── .streamlit/config.toml              # Daylight editorial travel theme
+├── data/                               # 734-place CSV, 1,206 active POIs, triangulated reviews, GeoJSON & MoT/ASI tables
+├── scripts/                            # PDF parser, OSM extractor, Part 1-4 catalogs, triangulated reviews & builder
+├── src/                                # Loaders, congestion forecaster, OSM client, recommender, vibe matcher, planner
+│   └── ui/                             # Gen-Z aura theme CSS/helpers, Folium map builders & Plotly charts
+├── tests/                              # pytest suite (33 tests covering data, congestion, maps, ratings, vibe & planner)
+├── assets/screenshots/                 # Verified app screenshots
+├── .streamlit/config.toml              # Gen-Z electric violet & pastel aura theme
 ├── requirements.txt                    # Runtime dependencies for Streamlit Community Cloud
 └── requirements-dev.txt                # Dev dependencies (pytest, pypdf, osmium)
 ```

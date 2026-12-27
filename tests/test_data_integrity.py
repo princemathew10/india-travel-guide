@@ -181,3 +181,45 @@ def test_default_maps_use_osm_and_official_boundaries_without_clusters_by_defaul
     assert vibe_osm and vibe_osm[0].show is True
     assert "India Official Boundaries (36 States/UTs)" in vibe_map.get_root().render()
 
+
+def test_sparse_regions_expanded_and_700_plus_places() -> None:
+    df = load_destinations()
+    assert len(df) >= 700, f"Expected >=700 places, got {len(df)}"
+    state_counts = df["state"].value_counts()
+    assert len(state_counts) == 36
+    assert int(state_counts.min()) >= 8, f"Expected >=8 places in every State/UT, got:\n{state_counts.tail(10)}"
+
+
+def test_no_closed_or_junk_venues_present() -> None:
+    df = load_destinations()
+    osm_df = load_osm_pois()
+    banned = ["curlies", "club westend", "the finch", "fashiontv", "uv bar", "antares", "boho box", "camy"]
+    for frame_name, frame in [("destinations", df), ("osm_pois", osm_df)]:
+        low_names = frame["name"].astype(str).str.lower()
+        for tok in banned:
+            hits = frame[low_names.str.contains(tok, na=False)]["name"].tolist()
+            assert not hits, f"Found closed/sealed venue '{tok}' in {frame_name}: {hits}"
+
+
+def test_instagram_trending_and_timing_notes_populated() -> None:
+    df = load_destinations()
+    assert "is_insta_trending" in df.columns
+    assert int(df["is_insta_trending"].sum()) >= 20
+    assert (df["best_time_of_day"].astype(str).str.strip().str.len() >= 5).all()
+    assert (df["least_crowded_time"].astype(str).str.strip().str.len() >= 5).all()
+    trending = df[df["is_insta_trending"]]
+    assert (trending["insta_vibe_hook"].astype(str).str.strip().str.len() >= 10).all()
+    assert (trending["insta_reel_spot"].astype(str).str.strip().str.len() >= 5).all()
+
+
+def test_generational_age_labels_have_no_numerical_ranges() -> None:
+    from src.data_loader import AGE_GROUP_LABELS
+
+    assert len(AGE_GROUP_LABELS) == 5
+    for lbl in AGE_GROUP_LABELS:
+        assert not any(ch.isdigit() for ch in lbl), f"Expected generational label without digits, got '{lbl}'"
+    assert "Gen Z" in AGE_GROUP_LABELS
+    assert "Millennials" in AGE_GROUP_LABELS
+    assert "Families & Kids" in AGE_GROUP_LABELS
+
+

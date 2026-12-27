@@ -22,6 +22,8 @@ from src.ui.styles import (
     provenance_badge_html,
     render_hero,
     tag_chips_html,
+    timing_note_html,
+    tour_plan_link_html,
 )
 
 st.set_page_config(page_title="My Travels · India Travel Guide", page_icon="🎒", layout="wide")
@@ -117,6 +119,7 @@ st.markdown(
 
 # Generate 5 unvisited recommendations
 recs = recommend_destinations(df, selected_visited, target_month=target_month, top_n=5, include_venues=include_venues)
+timing_lookup = df.drop_duplicates("name").set_index("name")[["best_time_of_day", "least_crowded_time"]].to_dict("index")
 
 st.subheader(f"✨ 5 Recommended Unvisited Places for {target_month}")
 if recs and recs[0]["cold_start"]:
@@ -129,7 +132,10 @@ with left_col:
             provenance_badge_html(rec["footfall_status"], "Footfall", rec["footfall_source"])
             + provenance_badge_html(rec["cost_status"], "Cost", rec["cost_source"])
         )
+        tm = timing_lookup.get(rec["name"], {})
+        t_strip = timing_note_html(str(tm.get("best_time_of_day", "")), str(tm.get("least_crowded_time", "")))
         gmaps_btn = google_maps_link_html(rec["name"], rec["state"])
+        plan_btn = tour_plan_link_html(rec["name"], label="+ Plan")
         st.markdown(
             f"""
             <div class="travel-card {'accent' if idx == 1 else ''}">
@@ -138,11 +144,12 @@ with left_col:
                     {html.escape(rec['state'])} · {html.escape(rec['category'].title())} · {target_month} Footfall: <b>{rec['month_footfall']}/5</b> ({html.escape(rec['crowd_level'])}) · Mid-range: <b>{format_inr(rec['cost_mid_range'])}/day</b>
                 </div>
                 <div class="travel-desc"><b>Why we picked it:</b> {html.escape(rec['explanation'].replace('**', ''))}</div>
+                {t_strip}
                 <div>{badges}</div>
                 <div style="margin-top:0.3rem;">{tag_chips_html(rec['tags'], 6)}</div>
                 <div class="card-actions">
-                    <span class="source-note" style="margin:0;">Season fit: {int(rec['season_score'])}% · Crowd comfort: {int(rec['crowd_score'])}% · Similarity: {int(rec['similarity_score'])}%</span>
-                    {gmaps_btn}
+                    <span class="source-note" style="margin:0;">Season: {int(rec['season_score'])}% · Crowd: {int(rec['crowd_score'])}% · Sim: {int(rec['similarity_score'])}%</span>
+                    <span class="action-pills">{gmaps_btn}{plan_btn}</span>
                 </div>
             </div>
             """,

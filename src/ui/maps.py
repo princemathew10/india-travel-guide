@@ -202,29 +202,29 @@ def build_explore_map(
         name = html.escape(name_raw)
         state = html.escape(state_raw)
         cat = html.escape(str(r["category"]).title())
-        desc = html.escape(str(r["description"])[:170])
-        ff_src = html.escape(str(r["footfall_source"])[:150])
+        desc = html.escape(str(r["description"])[:130])
+        ff_src = html.escape(str(r["footfall_source"])[:95])
         rating_val = r.get("rating_score")
         rating_line = f" · ⭐ <b>{float(rating_val):.1f}</b>" if pd.notna(rating_val) else ""
         vis_line = f"~{format_visitors(vis_n)} visitors in {month}"
-
-        popup_html = f"""
-        <div style="font-family:Inter,Arial,sans-serif;width:262px;line-height:1.38;">
-            <div style="font-size:14px;font-weight:800;color:#0F172A;margin-bottom:2px;">{name}</div>
-            <div style="font-size:11px;color:#64748B;margin-bottom:6px;">{state} · {cat}{rating_line}</div>
-            <div style="font-size:12px;margin-bottom:5px;">
-                <b>{month} Visitors:</b> {vis_line}<br/>
-                <b>Crowd Level:</b> {html.escape(str(r['crowd_level']))} · <b>Mid/day:</b> {format_inr(r['cost_mid_range'])}
-            </div>
-            <div style="margin-bottom:5px;">
-                {_badge_inline(r['footfall_status'], 'Footfall')}
-                {_badge_inline(r['cost_status'], 'Cost')}
-            </div>
-            <div style="font-size:11px;color:#334155;margin-bottom:4px;">{desc}</div>
-            <div style="font-size:10px;color:#64748B;border-top:1px solid #E2E8F0;padding-top:3px;">Source: {ff_src}</div>
-            {_popup_gmaps_link(name_raw, state_raw)}
-        </div>
-        """
+        bt = html.escape(str(r.get("best_time_of_day", "") or "").strip())
+        qt = html.escape(str(r.get("least_crowded_time", "") or "").strip())
+        timing_line = (
+            f'<div style="font-size:10.5px;color:#4C1D95;background:#F5F3FF;border-radius:6px;padding:3px 6px;margin-bottom:4px;">'
+            f'⏰ <b>Best:</b> {bt}<br/>🤫 <b>Quietest:</b> {qt}</div>'
+            if (bt or qt) else ""
+        )
+        popup_html = (
+            f'<div style="font-family:Inter,Arial,sans-serif;width:260px;line-height:1.35;">'
+            f'<div style="font-size:13.5px;font-weight:800;color:#0F172A;margin-bottom:2px;">{name}</div>'
+            f'<div style="font-size:11px;color:#64748B;margin-bottom:5px;">{state} · {cat}{rating_line}</div>'
+            f'<div style="font-size:11.5px;margin-bottom:4px;"><b>{month}:</b> {vis_line} · <b>{html.escape(str(r["crowd_level"]))}</b> · {format_inr(r["cost_mid_range"])}/day</div>'
+            f'{timing_line}'
+            f'<div style="margin-bottom:4px;">{_badge_inline(r["footfall_status"], "Footfall")}{_badge_inline(r["cost_status"], "Cost")}</div>'
+            f'<div style="font-size:11px;color:#334155;margin-bottom:3px;">{desc}</div>'
+            f'<div style="font-size:9.5px;color:#64748B;border-top:1px solid #E2E8F0;padding-top:2px;">{ff_src}</div>'
+            f'{_popup_gmaps_link(name_raw, state_raw)}</div>'
+        )
         folium.CircleMarker(
             location=[float(r["latitude"]), float(r["longitude"])],
             radius=4.5 + lv * 1.3,
@@ -352,12 +352,20 @@ def build_vibe_map(ranked_df: pd.DataFrame) -> folium.Map:
         r_state = str(r["state"])
         rating_val = r.get("rating_score")
         r_txt = f" · ⭐ {float(rating_val):.1f}" if pd.notna(rating_val) else ""
+        bt = html.escape(str(r.get("best_time_of_day", "") or "").strip())
+        qt = html.escape(str(r.get("least_crowded_time", "") or "").strip())
+        timing_line = (
+            f'<div style="font-size:10.5px;color:#4C1D95;background:#F5F3FF;border-radius:6px;padding:3px 6px;margin:4px 0;">'
+            f'⏰ <b>Best:</b> {bt}<br/>🤫 <b>Quietest:</b> {qt}</div>'
+            if (bt or qt) else ""
+        )
         popup_html = f"""
-        <div style="font-family:Inter,Arial,sans-serif;width:250px;font-size:12px;line-height:1.38;">
+        <div style="font-family:Inter,Arial,sans-serif;width:258px;font-size:12px;line-height:1.38;">
             <b>{html.escape(r_name)}</b><br/>
             <span style="color:#64748B;">{html.escape(r_state)} · {html.escape(str(r['category']).title())}{r_txt}</span><br/>
             <b>Match Score:</b> {sc:.1f}% ({html.escape(str(r['score_summary']))})<br/>
             <b>Matched:</b> {html.escape(str(r['matched_traits']))}<br/>
+            {timing_line}
             <div style="margin-top:3px;">
                 {_badge_inline(r['footfall_status'], 'Footfall')}
                 {_badge_inline(r['cost_status'], 'Cost')}
