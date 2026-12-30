@@ -7,6 +7,7 @@ import streamlit as st
 from src.data_loader import (
     ALL_CATEGORIES,
     load_destinations,
+    load_movie_locations,
     load_official_asi_monuments,
     load_official_state_tourism,
     load_osm_pois,
@@ -30,17 +31,18 @@ def _load_all():
     return (
         load_destinations(),
         load_osm_pois(),
+        load_movie_locations(),
         load_official_state_tourism(),
         load_official_asi_monuments(),
         load_provenance_manifest(),
     )
 
 
-df, osm_df, states_df, asi_df, manifest = _load_all()
+df, osm_df, movies_df, states_df, asi_df, manifest = _load_all()
 
 render_hero(
     "India Travel Guide",
-    "Explore 730+ active destinations, Instagram-trending spots, top-rated stays, food & nightlife across all 36 States & UTs — powered by official MoT/ASI stats, modeled congestion forecasts & complete official India maps.",
+    "Explore 730+ active destinations, 139 cross-verified movie filming locations (Reel Point), Instagram-trending spots, top-rated stays & nightlife across all 36 States & UTs — powered by official MoT/ASI stats, modeled congestion forecasts & complete official India maps.",
 )
 
 total_places = len(df)
@@ -49,6 +51,7 @@ venue_count = int((df["record_type"] == "venue").sum())
 official_ff = int((df["footfall_status"] == "official").sum())
 tri_reviews = int((osm_df["rating_status"] == "triangulated").sum()) if "rating_status" in osm_df.columns else 0
 insta_n = int(df["is_insta_trending"].sum()) if "is_insta_trending" in df.columns else 0
+movie_n = len(movies_df)
 states_cov = int(df["state"].nunique())
 dtv_2025_cr = float(states_df["dtv_2025"].sum()) / 1e7
 ftv_2025_cr = float(states_df["ftv_2025"].sum()) / 1e7
@@ -72,11 +75,16 @@ st.markdown(
             <div class="kpi-sub">1-click Add to Tour Plan</div>
         </div>
         <div class="kpi-card indigo">
+            <div class="kpi-label">Reel Point Films</div>
+            <div class="kpi-value">{movie_n}</div>
+            <div class="kpi-sub">6 Indian film industries</div>
+        </div>
+        <div class="kpi-card">
             <div class="kpi-label">Verified Signals</div>
             <div class="kpi-value">{official_ff} + {tri_reviews}</div>
             <div class="kpi-sub">Official footfall · open-source ratings</div>
         </div>
-        <div class="kpi-card">
+        <div class="kpi-card teal">
             <div class="kpi-label">India DTV (2025)</div>
             <div class="kpi-value">{dtv_2025_cr:.1f} Cr</div>
             <div class="kpi-sub">{provenance_badge_html('official', '', 'MoT ITS 2026 Table 4.1.2')} FTV: {ftv_2025_cr:.2f} Cr</div>
@@ -86,7 +94,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Navigation guide cards
+# Navigation guide cards (balanced 3 + 3 grid)
 st.subheader("Explore the Dashboard")
 c1, c2, c3 = st.columns(3)
 with c1:
@@ -117,7 +125,7 @@ with c3:
     )
     st.page_link("pages/3_My_Travels.py", label="Open My Travels →", icon="🎒")
 
-c4, c5 = st.columns(2)
+c4, c5, c6 = st.columns(3)
 with c4:
     st.markdown(
         """<div class="travel-card">
@@ -131,11 +139,20 @@ with c5:
     st.markdown(
         """<div class="travel-card accent">
             <h4>🧳 5. Trip Planner</h4>
-            <p class="travel-desc">Pick destinations (or send straight from Explore's Insta cards), optimize routes, view pacing alerts, best/quietest hours, Google Maps links, cost splits &amp; CSV export.</p>
+            <p class="travel-desc">Pick destinations (or send straight from Explore's Insta cards &amp; Reel Point), optimize routes, view pacing alerts, best/quietest hours, Google Maps links, cost splits &amp; CSV export.</p>
         </div>""",
         unsafe_allow_html=True,
     )
     st.page_link("pages/5_Trip_Planner.py", label="Open Trip Planner →", icon="🧳")
+with c6:
+    st.markdown(
+        """<div class="travel-card gold">
+            <h4>🎬 6. Reel Point (Movie Booth)</h4>
+            <p class="travel-desc">Discover 139 cross-verified filming spots from Bollywood, Kollywood, Tollywood, Mollywood, Sandalwood &amp; regional cinema — with scene tags, posters, YouTube links &amp; Tour Plan buttons.</p>
+        </div>""",
+        unsafe_allow_html=True,
+    )
+    st.page_link("pages/6_Reel_Point.py", label="Open Reel Point →", icon="🎬")
 
 st.divider()
 

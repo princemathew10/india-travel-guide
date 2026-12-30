@@ -29,7 +29,19 @@
     },
     "official_footfall_records": 68,
     "estimated_footfall_records": 666,
-    "asi_monuments_linked": 66
+    "asi_monuments_linked": 66,
+    "movie_locations_count": 139,
+    "movie_trending_count": 77,
+    "movie_industries_covered": {
+      "Bollywood": 46,
+      "Kollywood": 24,
+      "Tollywood": 22,
+      "Mollywood": 19,
+      "Sandalwood": 14,
+      "Other Indian Cinema": 14
+    },
+    "movie_poster_thumbs_cached": 137,
+    "movie_place_thumbs_cached": 117
   },
   "official_sources": [
     {
@@ -76,6 +88,13 @@
       "coverage": "136 verified active hospitality/nightlife venues + 8 major landmarks from Google Maps public reviews, MakeMyTrip, Goibibo, Booking.com, Agoda, Asia's/World's 50 Best 2026, India's 30 Best Bars 2026, TasteAtlas & travel guides",
       "status": "triangulated (public open-source review consensus)",
       "reference_url": "https://www.theworlds50best.com/"
+    },
+    {
+      "name": "Reel Point Filming Locations & Wikipedia MediaWiki Thumbnails",
+      "coverage": "139 cross-verified filming locations across Bollywood, Kollywood, Tollywood, Mollywood, Sandalwood, Marathi, Bengali, Punjabi, Gujarati, Assamese & Odia cinema",
+      "status": "verified (media citations, state tourism boards & Wikipedia pageimages API)",
+      "reference_url": "https://en.wikipedia.org/w/api.php",
+      "notes": "Generated 2026-12-30T15:32:27.027410+00:00 with cached Wikipedia thumbnails via batched MediaWiki pageimages API (zero runtime API calls, zero paid keys)."
     }
   ],
   "estimation_methods": {

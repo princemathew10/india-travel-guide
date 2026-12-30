@@ -130,7 +130,7 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2.0 * r * math.asin(min(1.0, math.sqrt(a)))
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=12)
 def _read_csv_cached(path_str: str, mtime: float) -> pd.DataFrame:
     return pd.read_csv(path_str)
 
@@ -140,6 +140,16 @@ def _load_csv(filename: str) -> pd.DataFrame:
     if not p.exists():
         raise FileNotFoundError(f"Missing data file: {p}")
     return _read_csv_cached(str(p.resolve()), p.stat().st_mtime).copy()
+
+
+FILM_INDUSTRY_GROUPS = [
+    "Bollywood",
+    "Kollywood",
+    "Tollywood",
+    "Mollywood",
+    "Sandalwood",
+    "Other Indian Cinema",
+]
 
 
 def load_destinations() -> pd.DataFrame:
@@ -169,6 +179,42 @@ def load_osm_pois() -> pd.DataFrame:
         df["rating_score"] = pd.to_numeric(df["rating_score"], errors="coerce")
     if "review_count" in df.columns:
         df["review_count"] = pd.to_numeric(df["review_count"], errors="coerce").fillna(0).astype(int)
+    return df
+
+
+def load_movie_locations() -> pd.DataFrame:
+    df = _load_csv("movie_locations.csv")
+    df["release_year"] = pd.to_numeric(df["release_year"], errors="coerce").fillna(0).astype(int)
+    df["latitude"] = pd.to_numeric(df["latitude"], errors="coerce")
+    df["longitude"] = pd.to_numeric(df["longitude"], errors="coerce")
+    df["is_trending"] = df["is_trending"].apply(
+        lambda v: v if isinstance(v, bool) else str(v).strip().lower() in {"true", "1", "yes"}
+    )
+    str_cols = (
+        "id",
+        "movie_name",
+        "industry",
+        "industry_group",
+        "location_name",
+        "city_or_region",
+        "state",
+        "scene_tag",
+        "scene_description",
+        "famous_song_or_quote",
+        "best_time_of_day",
+        "linked_destination",
+        "wiki_movie_slug",
+        "wiki_place_slug",
+        "movie_image_url",
+        "location_image_url",
+        "verification_source",
+        "provenance_status",
+    )
+    for col in str_cols:
+        if col in df.columns:
+            df[col] = df[col].fillna("").astype(str)
+        else:
+            df[col] = ""
     return df
 
 

@@ -72,6 +72,29 @@ def tour_plan_link_html(place_name: str, label: str = "+ Tour Plan") -> str:
     )
 
 
+def youtube_scene_url(movie_name: str, scene_tag: str = "", song_or_quote: str = "") -> str:
+    """Build a zero-key YouTube search link for a movie scene, song, or trailer."""
+    parts = [str(movie_name).strip()]
+    if song_or_quote and str(song_or_quote).strip():
+        parts.append(str(song_or_quote).replace('"', "").strip())
+    elif scene_tag and str(scene_tag).strip():
+        parts.append(str(scene_tag).strip())
+    parts.append("official scene")
+    return f"https://www.youtube.com/results?search_query={quote_plus(' '.join(p for p in parts if p))}"
+
+
+def movie_stills_url(movie_name: str, location_name: str = "") -> str:
+    """Build a zero-key Google Images search link for movie filming stills."""
+    q = f"{str(movie_name).strip()} {str(location_name).strip()} movie scene shooting location".strip()
+    return f"https://www.google.com/search?tbm=isch&q={quote_plus(q)}"
+
+
+def compact_html(snippet: str) -> str:
+    """Strip line indentation so CommonMark never wraps HTML blocks inside <pre><code>."""
+    return "".join(line.strip() for line in snippet.splitlines())
+
+
+
 def timing_note_html(best_time: str = "", quiet_time: str = "") -> str:
     """Render a compact two-part timing strip (Best time of day · Quietest)."""
     bt = str(best_time or "").strip()
@@ -757,6 +780,287 @@ def inject_global_css() -> None:
             box-shadow: 0 12px 32px rgba(79, 70, 229, 0.11);
             border: 1px solid rgba(124, 58, 237, 0.14);
         }
+
+        /* Reel Point / Movie Booth components */
+        .industry-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.44rem;
+            align-items: center;
+            margin: 0.25rem 0 0.85rem 0;
+        }
+        .industry-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.34rem;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(124, 58, 237, 0.14);
+            border-radius: 999px;
+            padding: 0.22rem 0.72rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #1E1B4B;
+            box-shadow: 0 3px 10px rgba(79, 70, 229, 0.06);
+        }
+        .ind-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .industry-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(124, 58, 237, 0.10);
+            border-radius: 12px;
+            padding: 0.42rem 0.78rem;
+            margin-top: 0.42rem;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #334155;
+        }
+        .reel-spotlight {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(124, 58, 237, 0.18);
+            border-top: 8px solid #1E1B4B;
+            border-radius: 20px;
+            padding: 1.05rem 1.15rem 1.0rem 1.15rem;
+            box-shadow: 0 14px 34px rgba(76, 29, 149, 0.12);
+            position: relative;
+        }
+        .filmstrip-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: repeating-linear-gradient(
+                90deg,
+                #1E1B4B 0px,
+                #1E1B4B 10px,
+                #4C1D95 10px,
+                #4C1D95 14px
+            );
+            color: #FFFFFF;
+            padding: 0.24rem 0.70rem;
+            border-radius: 10px;
+            font-size: 0.67rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 0.72rem;
+        }
+        .reel-media-grid {
+            display: grid;
+            grid-template-columns: 0.92fr 1.28fr;
+            gap: 0.65rem;
+            margin-bottom: 0.72rem;
+        }
+        .reel-poster-box, .reel-place-box {
+            border-radius: 14px;
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(135deg, #1E1B4B 0%, #5B21B6 60%, #EC4899 100%);
+            border: 1px solid rgba(124, 58, 237, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .reel-poster-box { height: 188px; }
+        .reel-place-box { height: 188px; }
+        .reel-poster-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
+        .reel-place-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+        }
+        .media-fallback-lbl {
+            color: rgba(255, 255, 255, 0.92);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 0.6rem;
+            line-height: 1.3;
+        }
+        .media-cap {
+            position: absolute;
+            left: 6px;
+            bottom: 6px;
+            background: rgba(17, 24, 39, 0.76);
+            color: #FFFFFF;
+            padding: 0.12rem 0.48rem;
+            border-radius: 999px;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+        .reel-card {
+            background: rgba(255, 255, 255, 0.93);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(124, 58, 237, 0.14);
+            border-top: 5px solid #7C3AED;
+            border-radius: 18px;
+            padding: 0.92rem 1.02rem;
+            margin-bottom: 0.45rem;
+            box-shadow: 0 8px 22px rgba(79, 70, 229, 0.07);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .reel-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px rgba(124, 58, 237, 0.14);
+        }
+        .reel-card-top {
+            display: flex;
+            gap: 0.72rem;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 0.42rem;
+        }
+        .reel-card-thumb-wrap {
+            width: 68px;
+            height: 92px;
+            border-radius: 10px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: linear-gradient(145deg, #1E1B4B 0%, #6D28D9 65%, #EC4899 100%);
+            border: 1px solid rgba(124, 58, 237, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 1.25rem;
+        }
+        .reel-card-thumb-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
+        .ind-pill {
+            display: inline-block;
+            padding: 0.12rem 0.52rem;
+            border-radius: 999px;
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            color: #FFFFFF;
+            margin-right: 0.25rem;
+            vertical-align: middle;
+        }
+        .ind-bollywood { background: linear-gradient(95deg, #DB2777, #EC4899); }
+        .ind-kollywood { background: linear-gradient(95deg, #EA580C, #F97316); }
+        .ind-tollywood { background: linear-gradient(95deg, #CA8A04, #EAB308); }
+        .ind-mollywood { background: linear-gradient(95deg, #0D9488, #14B8A6); }
+        .ind-sandalwood { background: linear-gradient(95deg, #6D28D9, #7C3AED); }
+        .ind-other { background: linear-gradient(95deg, #0284C7, #0EA5E9); }
+        .trend-pill {
+            display: inline-block;
+            background: #FEE2E2;
+            color: #B91C1C;
+            border: 1px solid #FCA5A5;
+            border-radius: 999px;
+            padding: 0.10rem 0.48rem;
+            font-size: 0.64rem;
+            font-weight: 800;
+            margin-right: 0.24rem;
+            vertical-align: middle;
+        }
+        .year-pill {
+            display: inline-block;
+            background: #EEF2FF;
+            color: #3730A3;
+            border-radius: 999px;
+            padding: 0.10rem 0.46rem;
+            font-size: 0.65rem;
+            font-weight: 700;
+            margin-right: 0.22rem;
+            vertical-align: middle;
+        }
+        .reel-movie-title {
+            font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #111827;
+            margin: 0.22rem 0 0.12rem 0;
+            line-height: 1.24;
+        }
+        .reel-loc-meta {
+            font-size: 0.77rem;
+            color: #475569;
+            font-weight: 600;
+            line-height: 1.32;
+        }
+        .scene-tag-box {
+            background: #FDF2F8;
+            border: 1px solid #FBCFE8;
+            border-left: 3px solid #EC4899;
+            border-radius: 10px;
+            padding: 0.28rem 0.56rem;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #9D174D;
+            margin: 0.34rem 0 0.32rem 0;
+        }
+        .reel-scene-desc {
+            font-size: 0.80rem;
+            color: #334155;
+            line-height: 1.42;
+            margin: 0 0 0.34rem 0;
+        }
+        .song-chip {
+            display: inline-block;
+            background: #F5F3FF;
+            color: #6D28D9;
+            border: 1px solid #DDD6FE;
+            border-radius: 999px;
+            padding: 0.11rem 0.50rem;
+            font-size: 0.68rem;
+            font-weight: 600;
+            margin: 0 0 0.30rem 0;
+        }
+        a.yt-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+            background: #FEF2F2;
+            color: #B91C1C !important;
+            border: 1px solid #FECACA;
+            padding: 0.19rem 0.56rem;
+            border-radius: 999px;
+            font-size: 0.71rem;
+            font-weight: 700;
+            text-decoration: none !important;
+            white-space: nowrap;
+        }
+        a.yt-link:hover { background: #FEE2E2; transform: translateY(-1px); }
+        a.stills-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+            background: #F5F3FF;
+            color: #6D28D9 !important;
+            border: 1px solid #DDD6FE;
+            padding: 0.19rem 0.56rem;
+            border-radius: 999px;
+            font-size: 0.71rem;
+            font-weight: 700;
+            text-decoration: none !important;
+            white-space: nowrap;
+        }
+        a.stills-link:hover { background: #EDE9FE; transform: translateY(-1px); }
 
         /* Mobile tweaks */
         @media (max-width: 900px) {

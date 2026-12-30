@@ -16,7 +16,8 @@ An interactive multi-page **Streamlit** travel dashboard featuring a **Gen-Z pas
 - **Gen-Z Pastel Aura Aesthetic**: Soft lavender/mint/coral aura mesh over `#F8F7FF`, midnight-indigo-to-violet sidebar (`#13112B` → `#4C1D95`), electric violet-magenta-coral hero banners, and `Space Grotesk` + `Plus Jakarta Sans` + `Inter` typography
 - **Explore Redesign — Horizontal Month Bar & Monthly Pulse Panel**: No KPI cards at the top; opens straight onto a rounded 12-month bar with **`▶ Play Year`** and compact Indian visitor totals (`Cr`/`L`), above a 2-column split with **`OpenStreetMap (Streets)`** + **`India Official Boundaries (36 States/UTs)`** pure visitor-volume HeatMap (`Places (Clustered)` unchecked by default) and a frosted **Monthly Pulse** panel (season pill, weather range, 3-column stat box, Festivals & Anchors, Data Provenance & Top Favorite Spots with `XX/100` heat bars)
 - **32 Instagram Trending Spots with 1-Click Tour Planning**: Curated reel-worthy destinations with vibe hooks, reel photo spots, best/quietest times, clickable Google Maps links, and **`✈️ Add to Tour Plan`** / **`➕ Queue`** buttons wired directly into Trip Planner (plus `?add=<place>` deep links)
-- **Best Time of Day & Least Crowded Time**: Concise timing guidance displayed across Explore cards, Instagram cards, Who Travels Where, My Travels, Find My Vibe, Trip Planner day expanders, and Folium map popups
+- **🎬 Reel Point · Movie Booth (`pages/6_Reel_Point.py`)**: **139 cross-verified real filming locations** across **Bollywood (46)**, **Kollywood (24)**, **Tollywood (22)**, **Mollywood (19)**, **Sandalwood (14)**, and **Other Indian Cinema (14 — Marathi, Bengali, Punjabi, Gujarati, Assamese, Odia)**, including **82 recent 2021–2026 hits** & **77 trending spots** with scene tags, verified scene descriptions, cached Wikipedia movie posters (`137/139`) & real location photos (`117/139`), YouTube scene links, Google Maps pills & **`✈️ Add to Tour Plan`** buttons (`130/139` linked)
+- **Best Time of Day & Least Crowded Time**: Concise timing guidance displayed across Explore cards, Instagram cards, Reel Point, Who Travels Where, My Travels, Find My Vibe, Trip Planner day expanders, and Folium map popups
 - **Predictive Congestion Forecaster (`src/congestion.py`)**: Free hourly (6 AM–11 PM) & 7-day modeled crowd forecasts for today and up to 1 year ahead combining seasonality, category visiting curves, weekends, Indian public holidays (2026–2027), and optional zero-key **Open-Meteo** 14-day weather — transparently labeled **`Modeled Forecast (not live cellular telemetry)`** alongside direct Google Maps live-busyness links
 - **Generational Cohort Labels**: Renamed numerical age brackets to **`Gen Z`**, **`Millennials`**, **`Gen X`**, **`Boomers & Seniors`**, and **`Families & Kids`** (plus **`Kids (Gen Alpha)`** in the official MoT FTA benchmark chart)
 - **Strict Provenance Discipline & Zero Leaked OSM IDs**: Footfall, cohort, and daily-cost figures carry explicit **`Official`** (green) or **`Estimated`** (amber) labels; review scores distinguish **`Triangulated`** (sky-blue) from **`Estimated`** (amber); modeled congestion carries **`Modeled`** (violet)
@@ -45,12 +46,13 @@ An interactive multi-page **Streamlit** travel dashboard featuring a **Gen-Z pas
 
 ## 🗺️ Pages Overview
 
-1. **Overview (`app.py`)** — Headline KPIs (`734` active places, `36/36` States & UTs, `32` Insta Trending), official Ministry of Tourism 2025 state/UT bar chart (DTV & FTV), `Official` / `Triangulated` / `Modeled` / `Estimated` transparency guide, and quick links to all 5 pages.
+1. **Overview (`app.py`)** — Headline KPIs (`734` active places, `36/36` States & UTs, `32` Insta Trending, `139` Reel Point Films), official Ministry of Tourism 2025 state/UT bar chart (DTV & FTV), `Official` / `Triangulated` / `Modeled` / `Estimated` transparency guide, and quick links to all 6 pages.
 2. **Explore (`pages/1_Explore.py`)** — Horizontal **`▶ Play Year`** + 12-month bar (`Jan`–`Dec`), 2-column **`OpenStreetMap (Streets)`** official-boundary pure visitor-volume HeatMap + frosted **Monthly Pulse** panel (with `XX/100` Top Favorite Spots), **32 Most Trending on Instagram** cards with **`✈️ Add to Tour Plan`** & **`➕ Queue`**, **Predictive Congestion Forecaster** (hourly curve + 7-day outlook + optional Open-Meteo weather), and **Top-Rated Nearby Restaurants, Hotels & Nightlife** (active venues only, sorted by rating descending).
 3. **Who Travels Where (`pages/2_Who_Travels_Where.py`)** — Official MoT 2024 national FTA benchmark mapped to generational cohorts (`Kids (Gen Alpha)`, `Gen Z`, `Young/Core Millennials`, `Gen X`, `Young Boomers`, `Seniors`), paired with **Category × Generation** and **Destination × Generation** Plotly heatmaps (`Estimated`), timing strips, and **`+ Plan`** / Google Maps pills.
 4. **My Travels (`pages/3_My_Travels.py`)** — Searchable multi-select visited tracker with **Save / Upload CSV** persistence, upcoming month selector, **5 unvisited recommendations** scored on season, weather, crowds & similarity with plain-English explanations, best/quietest times, **`+ Plan`** & Google Maps links, and an OpenStreetMap + official India borders map.
 5. **Find My Vibe (`pages/4_Find_My_Vibe.py`)** — Multi-select controls across 10 vibe dimensions (`Calm/Party`, `Less/More crowded`, `Beach/Mountain/Desert/Forest`, `Legacy/Offbeat`, `Adventure/Relaxation`, `Solo/Couple/Friends/Family`, `Spiritual/Food/Nightlife/Wildlife`, `Weather`, `Budget`, `Accessibility` + optional month), showing ranked match scores (`0–100%`), timing strips, **`+ Plan`** & Google Maps links on the map, cards, and table.
-6. **Trip Planner (`pages/5_Trip_Planner.py`)** — Consumes queued stops & `?add=<place>` links from Explore/Insta Trending and other pages, lets users choose start city, travel month, days, travellers & luxury level (`Budget`–`Luxury`), runs Haversine nearest-neighbor + 2-opt route optimization, triggers pacing warnings when overpacked, splits costs into **Transport, Stay, Food, Local Travel & Activities**, renders day-wise itineraries with best/quietest visiting times & Google Maps links, and exports CSV.
+6. **Trip Planner (`pages/5_Trip_Planner.py`)** — Consumes queued stops & `?add=<place>` links from Explore/Insta Trending, Reel Point, and other pages, lets users choose start city, travel month, days, travellers & luxury level (`Budget`–`Luxury`), runs Haversine nearest-neighbor + 2-opt route optimization, triggers pacing warnings when overpacked, splits costs into **Transport, Stay, Food, Local Travel & Activities**, renders day-wise itineraries with best/quietest visiting times & Google Maps links, and exports CSV.
+7. **Reel Point · Movie Booth (`pages/6_Reel_Point.py`)** — Interactive industry-colored filming map (`OpenStreetMap (Streets)` + official India boundaries), **Movie Booth Spotlight** inspector (cached movie poster + real location photo side-by-side, scene tag, verified description, song/dialogue chip, YouTube scene & movie stills links, Google Maps & **`✈️ Add to Tour Plan`**), paginated card grid across all 6 Indian film industry groups, era/state/trending/search filters, and full CSV export.
 
 ---
 
@@ -74,15 +76,16 @@ pip install -r requirements-dev.txt
 pytest -v
 ```
 
-*(33 unit tests covering dataset integrity, sparse-region minimum coverage, closed-venue purging, Instagram Trending & timing fields, generational labels, predictive congestion modeling, recommendations, vibe matching, and trip planning.)*
+*(38 unit tests covering dataset integrity, Reel Point movie locations & industry coverage, sparse-region minimum coverage, closed-venue purging, Instagram Trending & timing fields, generational labels, predictive congestion modeling, recommendations, vibe matching, and trip planning.)*
 
-### Regenerate Triangulated Reviews & Master Dataset
+### Regenerate Triangulated Reviews, Movie Locations & Master Dataset
 
 Edit `config/cost_assumptions.yaml` anytime to adjust cost, tier, transit, or pacing assumptions. To rebuild datasets from source catalogs:
 
 ```bash
 python3 scripts/triangulated_venues.py
 python3 scripts/build_dataset.py
+python3 scripts/build_movie_locations.py
 ```
 
 ---
@@ -98,6 +101,7 @@ python3 scripts/build_dataset.py
 | India State/UT Boundaries (36 States/UTs) | **Survey of India–aligned** | Complete GeoJSON incl. J&K, Ladakh & Arunachal Pradesh (`data/india_states_official.geojson`) |
 | Restaurants, Hotels, Pubs & Clubs (`1,206` active POIs) | **OpenStreetMap (ODbL) + Curated** | Extracted from Geofabrik + Photon/Nominatim OSM queries + verified triangulated venues (19 closed/sealed & non-venue entries filtered) -> `data/osm_pois.csv` |
 | Review & Rating Scores (`136` venues + `8` landmarks) | **Triangulated** | Google Maps public reviews, MakeMyTrip, Goibibo, Booking.com, Agoda, Asia's/World's 50 Best 2026, India's 30 Best Bars 2026, TasteAtlas & travel guides -> `data/triangulated_reviews.csv` |
+| Reel Point Movie Filming Locations (`139` spots) & Thumbnails | **Verified** | Cross-verified across Wikipedia filming sections, state tourism boards (MP, Kerala, Goa, Karnataka, Rajasthan, TN) & major Indian press; thumbnails cached at build time via free batched MediaWiki `pageimages` API -> `data/movie_locations.csv` |
 | Instagram Trending (`32` spots) & Visiting Time Notes | **Curated** | Qualitative reel/photography highlights without fabricated post counts; landmark-specific & category best/quietest hours |
 | Hourly & 7-Day Congestion Forecast (`src/congestion.py`) | **Modeled Forecast** | Combines seasonality, category hourly curves, weekends, Indian public holidays (2026–2027), and optional zero-key Open-Meteo 14-day weather (not live cellular telemetry) |
 | Unreviewed Venue Baselines & Non-ticketed Monthly Visitors | **Estimated** | Monthly visitors derived from MoT 2025 state totals × tier weights × IMD seasonality; unreviewed OSM venues receive metadata-based baselines (`3.5–4.0`) with zero fabricated Google/TripAdvisor counts |
@@ -111,6 +115,7 @@ python3 scripts/build_dataset.py
 - DTV counts *visits per State/UT*, not unique individual travellers.
 - Permanently closed/sealed venues flagged during audit (e.g., GCZMA-sealed Curlies Anjuna, Club Westend, The Finch, FashionTV) and non-venue OSM spam have been removed; always verify local operating hours before travelling.
 - Because zero paid Google Places or TripAdvisor API keys are used, only publicly verified venues carry `Triangulated` review ratings and counts; remaining OpenStreetMap venues display `Estimated` baseline scores clearly labeled in the UI.
+- Reel Point movie posters & location thumbnails are hotlinked from Wikimedia caches; if an image is unavailable or blocked on a client network, cards gracefully display a styled 35mm cinema fallback banner alongside direct YouTube/Google Images links.
 
 ---
 
@@ -130,13 +135,13 @@ python3 scripts/build_dataset.py
 ```text
 india-travel-guide/
 ├── app.py                              # Overview dashboard & multi-page entry point
-├── pages/                              # Explore, Who Travels Where, My Travels, Find My Vibe, Trip Planner
+├── pages/                              # Explore, Who Travels Where, My Travels, Find My Vibe, Trip Planner, Reel Point
 ├── config/cost_assumptions.yaml        # Editable INR cost, tier, transit & pacing assumptions
-├── data/                               # 734-place CSV, 1,206 active POIs, triangulated reviews, GeoJSON & MoT/ASI tables
-├── scripts/                            # PDF parser, OSM extractor, Part 1-4 catalogs, triangulated reviews & builder
+├── data/                               # 734-place CSV, 1,206 active POIs, 139 movie locations, reviews, GeoJSON & MoT/ASI tables
+├── scripts/                            # PDF parser, OSM extractor, catalogs, triangulated reviews, movie locations & builder
 ├── src/                                # Loaders, congestion forecaster, OSM client, recommender, vibe matcher, planner
 │   └── ui/                             # Gen-Z aura theme CSS/helpers, Folium map builders & Plotly charts
-├── tests/                              # pytest suite (33 tests covering data, congestion, maps, ratings, vibe & planner)
+├── tests/                              # pytest suite (38 tests covering data, Reel Point, congestion, maps, ratings, vibe & planner)
 ├── assets/screenshots/                 # Verified app screenshots
 ├── .streamlit/config.toml              # Gen-Z electric violet & pastel aura theme
 ├── requirements.txt                    # Runtime dependencies for Streamlit Community Cloud

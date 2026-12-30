@@ -452,3 +452,85 @@ def build_trip_route_map(
 
     folium.LayerControl().add_to(m)
     return m
+
+
+INDUSTRY_COLORS = {
+    "Bollywood": "#EC4899",           # electric magenta
+    "Kollywood": "#F97316",           # cinema saffron-orange
+    "Tollywood": "#EAB308",           # marquee amber-gold
+    "Mollywood": "#14B8A6",           # lush emerald-teal
+    "Sandalwood": "#7C3AED",          # royal violet
+    "Other Indian Cinema": "#0EA5E9", # sky cyan
+}
+
+
+def build_reel_point_map(df: pd.DataFrame) -> folium.Map:
+    """Plot cross-verified Indian movie filming locations colored by film industry over OSM + official India borders."""
+    m = _base_map(INDIA_CENTER, zoom_start=4, fit_india=True)
+    if df.empty:
+        folium.LayerControl().add_to(m)
+        return m
+
+    if len(df) < 40:
+        lats, lons = df["latitude"].astype(float), df["longitude"].astype(float)
+        m.fit_bounds([[float(lats.min()) - 0.9, float(lons.min()) - 0.9], [float(lats.max()) + 0.9, float(lons.max()) + 0.9]])
+
+    cluster = MarkerCluster(name="Movie Locations (Clustered)", show=True)
+    cluster.add_to(m)
+
+    for _, r in df.iterrows():
+        ind_grp = str(r.get("industry_group", "Other Indian Cinema"))
+        color = INDUSTRY_COLORS.get(ind_grp, "#7C3AED")
+        movie = str(r.get("movie_name", ""))
+        year = int(r.get("release_year", 0) or 0)
+        loc = str(r.get("location_name", ""))
+        state = str(r.get("state", ""))
+        ind_lbl = str(r.get("industry", ind_grp))
+        scene_tag = str(r.get("scene_tag", ""))
+        scene_desc = str(r.get("scene_description", ""))[:155]
+        song = str(r.get("famous_song_or_quote", "") or "").strip()
+        best_t = str(r.get("best_time_of_day", "") or "").strip()
+        is_tr = bool(r.get("is_trending", False))
+
+        trend_chip = (
+            '<span style="background:#FEE2E2;color:#B91C1C;padding:1px 6px;border-radius:10px;'
+            'font-size:10px;font-weight:700;margin-left:4px;">🔥 Trending</span>'
+            if is_tr else ""
+        )
+        song_html = (
+            f'<div style="font-size:10.5px;color:#7C3AED;margin:3px 0;">🎵 {html.escape(song)}</div>'
+            if song else ""
+        )
+        time_html = (
+            f'<div style="font-size:10.5px;color:#4C1D95;background:#F5F3FF;border-radius:6px;padding:3px 6px;margin-top:4px;">'
+            f'⏰ <b>Best:</b> {html.escape(best_t)}</div>'
+            if best_t else ""
+        )
+        popup_html = (
+            f'<div style="font-family:Inter,Arial,sans-serif;width:268px;line-height:1.38;">'
+            f'<div style="margin-bottom:4px;">'
+            f'<span style="background:{color};color:#FFFFFF;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700;">'
+            f'{html.escape(ind_lbl)}</span>{trend_chip}</div>'
+            f'<div style="font-size:13.5px;font-weight:800;color:#0F172A;">{html.escape(movie)} ({year})</div>'
+            f'<div style="font-size:11px;color:#64748B;margin-bottom:5px;">📍 {html.escape(loc)} · {html.escape(state)}</div>'
+            f'<div style="font-size:11px;background:#FDF2F8;color:#9D174D;border:1px solid #FBCFE8;border-radius:6px;padding:3px 6px;margin-bottom:4px;font-weight:700;">'
+            f'🎬 {html.escape(scene_tag)}</div>'
+            f'<div style="font-size:11px;color:#334155;">{html.escape(scene_desc)}</div>'
+            f'{song_html}{time_html}'
+            f'{_popup_gmaps_link(loc, state)}</div>'
+        )
+        folium.CircleMarker(
+            location=[float(r["latitude"]), float(r["longitude"])],
+            radius=7.5,
+            color="#FFFFFF",
+            weight=1.4,
+            fill=True,
+            fill_color=color,
+            fill_opacity=0.92,
+            tooltip=f"{movie} ({year}) — {loc}",
+            popup=folium.Popup(popup_html, max_width=290),
+        ).add_to(cluster)
+
+    folium.LayerControl().add_to(m)
+    return m
+
