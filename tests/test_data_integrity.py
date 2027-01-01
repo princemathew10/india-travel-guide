@@ -253,6 +253,47 @@ def test_instagram_trending_clickable_hashtags_valid() -> None:
         assert 'target="_blank"' in snippet and "https://www.instagram.com/explore/tags/" in snippet
 
 
+def test_filter_insta_trending_state_and_category() -> None:
+    from pathlib import Path
+    from src.data_loader import filter_insta_trending
+
+    df = load_destinations()
+    all_ig = filter_insta_trending(df)
+    assert len(all_ig) >= 100
+    assert all_ig["is_insta_trending"].all()
+
+    kerala = filter_insta_trending(df, states=["Kerala"])
+    assert not kerala.empty
+    assert (kerala["state"] == "Kerala").all()
+    assert kerala["is_insta_trending"].all()
+
+    multi_state = filter_insta_trending(df, states=["Goa", "Rajasthan"])
+    goa = filter_insta_trending(df, states=["Goa"])
+    raj = filter_insta_trending(df, states=["Rajasthan"])
+    assert set(multi_state["id"]) == (set(goa["id"]) | set(raj["id"]))
+
+    beaches = filter_insta_trending(df, categories=["beaches"])
+    assert not beaches.empty
+    assert (beaches["category"] == "beaches").all()
+
+    goa_beaches = filter_insta_trending(df, states=["Goa"], categories=["beaches"])
+    assert not goa_beaches.empty
+    assert (goa_beaches["state"] == "Goa").all()
+    assert (goa_beaches["category"] == "beaches").all()
+
+    assert filter_insta_trending(df, states=["Assam"]).empty
+    assert filter_insta_trending(df, states=["Kerala"], categories=["deserts"]).empty
+
+    sorted_nov = filter_insta_trending(df, sort_col="visitors_nov")
+    vals = sorted_nov["visitors_nov"].tolist()
+    assert vals == sorted(vals, reverse=True)
+
+    explore_src = (Path(__file__).resolve().parents[1] / "pages" / "1_Explore.py").read_text(encoding="utf-8")
+    assert "filter_insta_trending(" in explore_src
+    assert "states=sel_states" in explore_src
+    assert "categories=sel_cats" in explore_src
+
+
 def test_generational_age_labels_have_no_numerical_ranges() -> None:
     from src.data_loader import AGE_GROUP_LABELS
 

@@ -21,6 +21,7 @@ from src.data_loader import (
     MONTH_FULL_NAMES,
     OSM_VENUE_CATEGORIES,
     data_cache_key,
+    filter_insta_trending,
     format_indian_compact,
     format_visitors,
     get_monthly_footfall_col,
@@ -263,34 +264,89 @@ with pulse_col:
     st.markdown(pulse_html, unsafe_allow_html=True)
 
 # ───────────────────────── SECTION 2: MOST TRENDING ON INSTAGRAM ─────────────────────────
+total_insta = int(df["is_insta_trending"].sum()) if "is_insta_trending" in df.columns else 0
+has_ig_filters = bool(sel_states or sel_cats)
+insta_pool = filter_insta_trending(
+    df,
+    states=sel_states or None,
+    categories=sel_cats or None,
+    sort_col=vis_col if has_vis else None,
+)
+matched_insta = len(insta_pool)
+
+filter_parts: list[str] = []
+if sel_states:
+    shown_st = ", ".join(sel_states[:3]) + (f" +{len(sel_states) - 3} more" if len(sel_states) > 3 else "")
+    filter_parts.append(f"State: {shown_st}")
+if sel_cats:
+    cat_titles = [c.title() for c in sel_cats]
+    shown_cat = ", ".join(cat_titles[:3]) + (f" +{len(cat_titles) - 3} more" if len(cat_titles) > 3 else "")
+    filter_parts.append(f"Category: {shown_cat}")
+filter_summary = " · ".join(filter_parts)
+
+pill_text = f"{matched_insta} of {total_insta} Matching Filters" if has_ig_filters else f"{total_insta} Reel-Worthy Picks"
 st.markdown(
-    '<div class="section-kicker">📸 Most Trending on Instagram <span class="section-pill-tag">Reel-Worthy Picks</span></div>',
+    f'<div class="section-kicker">📸 Most Trending on Instagram <span class="section-pill-tag">{html.escape(pill_text)}</span></div>',
     unsafe_allow_html=True,
 )
-total_insta = int(df["is_insta_trending"].sum())
-all_ig_label = f"All India ({total_insta})"
-ig_hdr_l, ig_hdr_r = st.columns([1.85, 1.35])
-with ig_hdr_l:
-    st.caption("Curated viral photo & reel spots across India — zero fabricated post counts. Click any **#hashtag** to browse live Instagram posts/reels for that spot, or **✈️ Add to Tour Plan** to route it in Trip Planner.")
-with ig_hdr_r:
-    ig_scope = st.radio(
-        "Instagram Trending scope",
-        ["Show top 9", "Show top 24", all_ig_label, "Match filters"],
-        index=0,
-        horizontal=True,
-        label_visibility="collapsed",
-    )
 
-insta_df = df[df["is_insta_trending"]].copy() if ig_scope != "Match filters" else filtered[filtered["is_insta_trending"]].copy()
-if insta_df.empty:
-    st.info(f"No Instagram-trending spots match the active filters. Switch to **{all_ig_label}** to browse them all.")
-else:
-    if vis_col in insta_df.columns:
-        insta_df = insta_df.sort_values([vis_col, "rating_score", "name"], ascending=[False, False, True])
-    if ig_scope == "Show top 9":
-        insta_df = insta_df.head(9)
-    elif ig_scope == "Show top 24":
-        insta_df = insta_df.head(24)
+override_all = False
+active_pool = insta_pool
+if matched_insta == 0:
+    st.info(
+        f"No Instagram-trending spots match the active filters ({filter_summary}). "
+        f"Clear a sidebar State/UT or Category filter to see matching spots, or check below to browse all {total_insta} India spots."
+    )
+    override_all = st.checkbox(
+        f"Browse all {total_insta} India Instagram spots (ignoring State/Category filter)",
+        value=False,
+        key="ig_override_filters_when_empty",
+    )
+    if override_all:
+        active_pool = filter_insta_trending(df, sort_col=vis_col if has_vis else None)
+
+insta_df = active_pool
+if not insta_df.empty:
+    pool_n = len(insta_df)
+    ig_hdr_l, ig_hdr_r = st.columns([1.85, 1.35])
+    with ig_hdr_l:
+        if has_ig_filters and not override_all:
+            st.caption(
+                f"Filtered by **{filter_summary}** ({pool_n} spot{'s' if pool_n != 1 else ''}). "
+                "Click any **#hashtag** to browse live Instagram posts/reels, or **✈️ Add to Tour Plan** to route it in Trip Planner."
+            )
+        else:
+            st.caption(
+                "Curated viral photo & reel spots across India — zero fabricated post counts. "
+                "Use sidebar **States / UTs** & **Categories** filters to narrow this list, click any **#hashtag** to browse live Instagram posts/reels, "
+                "or **✈️ Add to Tour Plan** to route it in Trip Planner."
+            )
+    with ig_hdr_r:
+        if pool_n <= 9:
+            match_word = "matching " if (has_ig_filters and not override_all) else ""
+            st.caption(f"Showing all **{pool_n}** {match_word}spot{'s' if pool_n != 1 else ''}")
+        else:
+            if pool_n > 24:
+                limit_opts = ["top_9", "top_24", "all"]
+                limit_labels = {"top_9": "Show top 9", "top_24": "Show top 24", "all": f"Show all ({pool_n})"}
+            else:
+                limit_opts = ["top_9", "all"]
+                limit_labels = {"top_9": "Show top 9", "all": f"Show all ({pool_n})"}
+            default_idx = 1 if (has_ig_filters and not override_all) else 0
+            limit_key = f"ig_limit_{'override' if override_all else ('filtered' if has_ig_filters else 'all')}_{len(limit_opts)}"
+            ig_limit = st.radio(
+                "Instagram Trending display limit",
+                limit_opts,
+                index=default_idx,
+                format_func=lambda opt: limit_labels[opt],
+                horizontal=True,
+                label_visibility="collapsed",
+                key=limit_key,
+            )
+            if ig_limit == "top_9":
+                insta_df = insta_df.head(9)
+            elif ig_limit == "top_24":
+                insta_df = insta_df.head(24)
 
     if st.session_state["trip_plan_picks"]:
         queued_str = ", ".join(st.session_state["trip_plan_picks"][:5])

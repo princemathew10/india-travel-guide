@@ -193,6 +193,37 @@ def load_destinations() -> pd.DataFrame:
     return df
 
 
+def filter_insta_trending(
+    df: pd.DataFrame,
+    states: list[str] | None = None,
+    categories: list[str] | None = None,
+    sort_col: str | None = None,
+) -> pd.DataFrame:
+    """Return Instagram-trending destinations filtered by selected States/UTs and Categories."""
+    if "is_insta_trending" not in df.columns:
+        return df.iloc[0:0].copy()
+    out = df[df["is_insta_trending"].fillna(False).astype(bool)].copy()
+    if states:
+        out = out[out["state"].isin(states)]
+    if categories:
+        out = out[out["category"].isin(categories)]
+    if not out.empty:
+        sort_cols: list[str] = []
+        ascending: list[bool] = []
+        if sort_col and sort_col in out.columns:
+            sort_cols.append(sort_col)
+            ascending.append(False)
+        if "rating_score" in out.columns:
+            sort_cols.append("rating_score")
+            ascending.append(False)
+        if "name" in out.columns:
+            sort_cols.append("name")
+            ascending.append(True)
+        if sort_cols:
+            out = out.sort_values(sort_cols, ascending=ascending)
+    return out
+
+
 def load_osm_pois() -> pd.DataFrame:
     df = _load_csv("osm_pois.csv")
     if "rating_score" in df.columns:
