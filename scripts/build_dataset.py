@@ -407,6 +407,127 @@ INSTAGRAM_TRENDING: dict[str, dict[str, str]] = {
         "hook": "Vibrant Naga tribal headgear, log-drum circles, and misty highland amphitheater nights.",
         "spot": "Main Kisama morung arena during morning folk parade",
     },
+    # 30 additional high-visual-appeal destinations (total: 120 Insta Trending places)
+    "Manali & Solang Valley": {
+        "hook": "Pine-lined valley turns, snow-capped Solang paragliders, and cozy river cafes.",
+        "spot": "Old Manali footbridge & Solang snow-ridge cable car",
+    },
+    "Shimla & The Ridge": {
+        "hook": "Pastel Himalayan spires, snow-dusted neo-Gothic church, and bustling Mall Road sunsets.",
+        "spot": "Christ Church corner facing Scandal Point dusk",
+    },
+    "Nandi Hills": {
+        "hook": "Thick cotton cloud sea rolling straight beneath ancient fortress ridges at dawn.",
+        "spot": "Tipu's Drop cliff rail right at sunrise",
+    },
+    "Jog Falls": {
+        "hook": "Towering 253 m segmented plunge cascade roaring through dramatic monsoon mists.",
+        "spot": "Raja–Rocket lower viewing deck (Jul–Oct flow)",
+    },
+    "Murudeshwar & Netrani Island": {
+        "hook": "Colossal ocean-facing Shiva statue and turquoise reef dives framed by twin beaches.",
+        "spot": "Raja Gopura 18th-floor sea balcony view",
+    },
+    "Udupi & Malpe St. Mary's Island": {
+        "hook": "Rare hexagonal basalt sea columns emerging out of sparkling Arabian Sea waters.",
+        "spot": "Northern basalt rock shore on morning ferry",
+    },
+    "Brihadeeswarar Temple, Thanjavur": {
+        "hook": "Thousand-year Chola granite vimana glowing warm amber beneath dramatic monsoon clouds.",
+        "spot": "Outer courtyard reflecting corner at golden hour",
+    },
+    "Kanniyakumari": {
+        "hook": "Tri-sea convergence lighting granite island memorials under fiery sunrise & moonrise.",
+        "spot": "Sunset View Point & morning Vivekananda Rock ferry",
+    },
+    "Araku Valley & Borra Caves": {
+        "hook": "Vistadome train winding past coffee valleys, limestone stalactites, and misty bridges.",
+        "spot": "Galikonda valley overlook & Borra cavern skylights",
+    },
+    "Papikondalu Godavari Gorge": {
+        "hook": "Emerald river curving gracefully through dramatic vertical Eastern Ghats canyon walls.",
+        "spot": "Upper cruise deck rounding the narrow gorge bend",
+    },
+    "Golconda Fort, Hyderabad": {
+        "hook": "Sweeping ruined stone stairs and fortress bastions framing fiery Deccan sunsets.",
+        "spot": "Bala Hissar hilltop terrace looking east over Hyderabad",
+    },
+    "Sula Vineyards & Nashik Wine Country": {
+        "hook": "Sun-drenched grapevine rows meeting Sahyadri lake sunsets and amphitheater beats.",
+        "spot": "Tasting-room terrace overlooking misty hills at dusk",
+    },
+    "Lonavala & Khandala": {
+        "hook": "Monsoon cloud blankets tumbling over dramatic green cliffs and mist-soaked waterfalls.",
+        "spot": "Lion's Point valley cliff & Tiger's Leap edge",
+    },
+    "Mahabaleshwar & Panchgani": {
+        "hook": "Red strawberry ridges, tableland vistas, and golden fog valleys across Sahyadris.",
+        "spot": "Arthur's Seat precipice & Mapro sunset bend",
+    },
+    "Matheran Eco Hill Station": {
+        "hook": "Car-free red-earth forest trails, vintage heritage views, and misty Echo Point cliffs.",
+        "spot": "Panorama Point sunrise over Sahyadri valleys",
+    },
+    "Qutub Minar": {
+        "hook": "Soaring carved red-sandstone minaret surrounded by arched Mughal-era stone ruins.",
+        "spot": "Alai Darwaza stone arch framing the full spire",
+    },
+    "Lotus Temple & Sunder Nursery": {
+        "hook": "Sculpted white marble lotus petals reflected in tranquil blue pools amid city gardens.",
+        "spot": "Entry bridge reflection & Sunder Nursery heritage lake",
+    },
+    "Statue of Unity, Ekta Nagar": {
+        "hook": "World's tallest bronze statue rising majestically above emerald Narmada valley hills.",
+        "spot": "Valley of Flowers foreground trail & dusk laser view",
+    },
+    "Rann Utsav, Dhordo": {
+        "hook": "Vibrant Kutchi mirror-work tents, folk music nights, and moonlit salt desert magic.",
+        "spot": "Sunset watchtower above Dhordo craft village",
+    },
+    "Dev Deepawali, Varanasi": {
+        "hook": "Over a million earthen diyas illuminating every ancient step along the Ganga crescent.",
+        "spot": "Mid-river boat facing Dashashwamedh & Chet Singh Ghat",
+    },
+    "Barsana Lathmar Holi": {
+        "hook": "Kaleidoscopic clouds of pink & saffron gulal swirling over historic Braj courtyards.",
+        "spot": "Radha Rani hilltop temple steps during morning play",
+    },
+    "Rumi Darwaza & Chota Imambara": {
+        "hook": "Iconic 60-ft Awadhi floral gateway glowing warmly over heritage Lucknow avenues.",
+        "spot": "Straight boulevard framing Rumi Darwaza at sunrise",
+    },
+    "Chittorgarh Fort": {
+        "hook": "Towering Victory Spire and floating Rani Padmini Palace overlooking vast Mewar plains.",
+        "spot": "Vijay Stambh walkway & Gaumukh reservoir steps",
+    },
+    "Pushkar Camel Fair": {
+        "hook": "Hot-air balloons drifting past thousands of decorated camels and golden desert ghats.",
+        "spot": "Savithri Hill dawn overlook & fairground dunes",
+    },
+    "Sandakphu Trek": {
+        "hook": "Four of the world's five tallest peaks — Everest to Kanchenjunga — in one sunrise arc.",
+        "spot": "Sleeping Buddha crest right at 5:30 AM first light",
+    },
+    "Durga Puja, Kolkata": {
+        "hook": "Art-installation pandals glowing across heritage boulevards with rhythmic dhak drums.",
+        "spot": "Kumartuli artisan studios & North Kolkata rajbari",
+    },
+    "Patratu Valley & Dam": {
+        "hook": "Serpentine hill highway descending toward sparkling turquoise reservoir bends.",
+        "spot": "Upper hairpin curve deck overlooking the valley",
+    },
+    "Rajgir Glass Bridge & Vulture Peak": {
+        "hook": "Transparent cliffside skywalk suspended over emerald forest hills and ancient ruins.",
+        "spot": "Morning glass-bridge deck & Vishwa Shanti Stupa",
+    },
+    "Tirathgarh Waterfalls": {
+        "hook": "Milky multi-stepped white curtains cascading across lush Bastar canyon greenery.",
+        "spot": "Lower stone staircase pool deck after monsoon",
+    },
+    "Gangtok & Rumtek Monastery": {
+        "hook": "Colorful prayer flags, crimson monastic roofs, and cable-car sweeps over Kanchenjunga.",
+        "spot": "MG Marg twilight promenade & Rumtek golden courtyard",
+    },
 }
 
 # Short best-time-of-day & least-crowded-time guidance (bespoke overrides + category defaults)

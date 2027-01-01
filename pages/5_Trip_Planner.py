@@ -9,7 +9,7 @@ import streamlit as st
 from streamlit_folium import st_folium
 
 from src.config_loader import LUXURY_LEVELS, format_inr, load_cost_config
-from src.data_loader import MONTHS, load_destinations, load_osm_pois
+from src.data_loader import MONTHS, data_cache_key, load_destinations, load_osm_pois
 from src.trip_planner import START_CITIES, build_itinerary
 from src.ui.charts import trip_cost_breakdown_chart
 from src.ui.maps import build_trip_route_map
@@ -27,11 +27,11 @@ inject_global_css()
 
 
 @st.cache_data(ttl=3600)
-def _load():
+def _load(cache_key):
     return load_destinations(), load_osm_pois(), load_cost_config()
 
 
-df, osm_df, cfg = _load()
+df, osm_df, cfg = _load(data_cache_key("destinations.csv", "osm_pois.csv", include_cost_config=True))
 
 render_hero(
     "Trip Planner & Realistic Cost Estimator",

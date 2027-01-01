@@ -11,6 +11,7 @@ from src.data_loader import (
     AGE_GROUP_COLS,
     AGE_GROUP_LABELS,
     ALL_CATEGORIES,
+    data_cache_key,
     load_destinations,
     load_official_age_baseline,
 )
@@ -30,11 +31,11 @@ inject_global_css()
 
 
 @st.cache_data(ttl=3600)
-def _load():
+def _load(cache_key):
     return load_destinations(), load_official_age_baseline()
 
 
-df, official_age_df = _load()
+df, official_age_df = _load(data_cache_key("destinations.csv", "official_age_baseline.csv"))
 
 render_hero(
     "Who Travels Where",

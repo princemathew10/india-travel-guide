@@ -20,6 +20,7 @@ from src.data_loader import (
     MONTHS,
     MONTH_FULL_NAMES,
     OSM_VENUE_CATEGORIES,
+    data_cache_key,
     format_indian_compact,
     format_visitors,
     get_monthly_footfall_col,
@@ -61,11 +62,13 @@ MONTH_META: dict[str, dict[str, object]] = {
 
 
 @st.cache_data(ttl=3600)
-def _load():
+def _load(cache_key):
     return load_destinations(), load_osm_pois(), load_official_state_tourism()
 
 
-df, osm_df, state_stats_df = _load()
+df, osm_df, state_stats_df = _load(
+    data_cache_key("destinations.csv", "osm_pois.csv", "official_state_tourism_2025.csv")
+)
 
 # Session state for month bar + Tour Plan queue
 if "explore_month" not in st.session_state:

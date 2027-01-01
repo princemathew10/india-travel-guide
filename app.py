@@ -6,6 +6,7 @@ import streamlit as st
 
 from src.data_loader import (
     ALL_CATEGORIES,
+    data_cache_key,
     load_destinations,
     load_movie_locations,
     load_official_asi_monuments,
@@ -27,7 +28,7 @@ inject_global_css()
 
 
 @st.cache_data(ttl=3600)
-def _load_all():
+def _load_all(cache_key):
     return (
         load_destinations(),
         load_osm_pois(),
@@ -38,7 +39,16 @@ def _load_all():
     )
 
 
-df, osm_df, movies_df, states_df, asi_df, manifest = _load_all()
+df, osm_df, movies_df, states_df, asi_df, manifest = _load_all(
+    data_cache_key(
+        "destinations.csv",
+        "osm_pois.csv",
+        "movie_locations.csv",
+        "official_state_tourism_2025.csv",
+        "official_asi_monuments.csv",
+        "provenance_manifest.json",
+    )
+)
 
 render_hero(
     "India Travel Guide",

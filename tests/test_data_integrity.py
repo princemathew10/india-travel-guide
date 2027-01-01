@@ -204,12 +204,33 @@ def test_no_closed_or_junk_venues_present() -> None:
 def test_instagram_trending_and_timing_notes_populated() -> None:
     df = load_destinations()
     assert "is_insta_trending" in df.columns
-    assert int(df["is_insta_trending"].sum()) >= 70
+    assert int(df["is_insta_trending"].sum()) >= 100
     assert (df["best_time_of_day"].astype(str).str.strip().str.len() >= 5).all()
     assert (df["least_crowded_time"].astype(str).str.strip().str.len() >= 5).all()
     trending = df[df["is_insta_trending"]]
     assert (trending["insta_vibe_hook"].astype(str).str.strip().str.len() >= 10).all()
     assert (trending["insta_reel_spot"].astype(str).str.strip().str.len() >= 5).all()
+
+
+def test_streamlit_loaders_use_file_signature_cache_key() -> None:
+    from pathlib import Path
+    import re
+    from src.data_loader import data_cache_key
+
+    sig = data_cache_key("destinations.csv", "movie_locations.csv", include_cost_config=True)
+    assert len(sig) == 3
+    for name, mtime_ns, size in sig:
+        assert name and mtime_ns > 0 and size > 0
+
+    repo = Path(__file__).resolve().parents[1]
+    targets = [repo / "app.py"] + sorted((repo / "pages").glob("*.py"))
+    for path in targets:
+        text = path.read_text(encoding="utf-8")
+        for m in re.finditer(r"@st\.cache_data[^\n]*\n\s*def\s+\w+\(([^)]*)\)", text):
+            params = m.group(1).strip()
+            assert "cache_key" in params and not params.startswith("_cache_key"), (
+                f"{path.name} uses unkeyed or underscore-prefixed @st.cache_data arg: ({params})"
+            )
 
 
 def test_generational_age_labels_have_no_numerical_ranges() -> None:

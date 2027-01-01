@@ -8,7 +8,7 @@ import streamlit as st
 from streamlit_folium import st_folium
 
 from src.config_loader import format_inr
-from src.data_loader import MONTHS, load_destinations
+from src.data_loader import MONTHS, data_cache_key, load_destinations
 from src.ui.maps import build_vibe_map
 from src.ui.styles import (
     google_maps_link_html,
@@ -27,11 +27,11 @@ inject_global_css()
 
 
 @st.cache_data(ttl=3600)
-def _load():
+def _load(cache_key):
     return load_destinations()
 
 
-df = _load()
+df = _load(data_cache_key("destinations.csv"))
 
 render_hero(
     "Find My Vibe",

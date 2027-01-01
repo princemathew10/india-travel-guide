@@ -11,6 +11,7 @@ from streamlit_folium import st_folium
 
 from src.data_loader import (
     FILM_INDUSTRY_GROUPS,
+    data_cache_key,
     load_movie_locations,
 )
 from src.ui.maps import INDUSTRY_COLORS, build_reel_point_map
@@ -42,7 +43,7 @@ INDUSTRY_BADGE_CLS = {
 
 
 @st.cache_data(ttl=3600)
-def _load() -> pd.DataFrame:
+def _load(cache_key) -> pd.DataFrame:
     return load_movie_locations()
 
 
@@ -116,7 +117,11 @@ def _card_location_banner_html(img_url: str, loc_name: str, state: str, is_tr: b
     )
 
 
-df = _load()
+df = _load(data_cache_key("movie_locations.csv")).copy()
+if "iconic_rank_score" not in df.columns:
+    df["iconic_rank_score"] = 50
+if "also_featured_in" not in df.columns:
+    df["also_featured_in"] = ""
 
 if "trip_plan_picks" not in st.session_state:
     st.session_state["trip_plan_picks"] = []

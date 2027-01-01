@@ -142,6 +142,26 @@ def _load_csv(filename: str) -> pd.DataFrame:
     return _read_csv_cached(str(p.resolve()), p.stat().st_mtime).copy()
 
 
+def data_cache_key(*filenames: str, include_cost_config: bool = False) -> tuple[tuple[str, int, int], ...]:
+    """Return file (name, mtime_ns, size) signatures so @st.cache_data invalidates on data updates."""
+    entries: list[tuple[str, int, int]] = []
+    for fn in filenames:
+        p = DATA_DIR / fn
+        if p.exists():
+            st_info = p.stat()
+            entries.append((fn, int(st_info.st_mtime_ns), int(st_info.st_size)))
+        else:
+            entries.append((fn, 0, 0))
+    if include_cost_config:
+        cfg_p = REPO_ROOT / "config" / "cost_assumptions.yaml"
+        if cfg_p.exists():
+            st_info = cfg_p.stat()
+            entries.append(("config/cost_assumptions.yaml", int(st_info.st_mtime_ns), int(st_info.st_size)))
+        else:
+            entries.append(("config/cost_assumptions.yaml", 0, 0))
+    return tuple(entries)
+
+
 FILM_INDUSTRY_GROUPS = [
     "Bollywood",
     "Kollywood",
