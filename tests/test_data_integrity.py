@@ -233,6 +233,26 @@ def test_streamlit_loaders_use_file_signature_cache_key() -> None:
             )
 
 
+def test_instagram_trending_clickable_hashtags_valid() -> None:
+    import re
+    from src.ui.styles import instagram_hashtag_url, instagram_hashtags_for_place, instagram_hashtags_html
+
+    df = load_destinations()
+    trending = df[df["is_insta_trending"]]
+    assert len(trending) >= 100
+    for _, r in trending.iterrows():
+        tags = instagram_hashtags_for_place(str(r["name"]), str(r["state"]))
+        assert 2 <= len(tags) <= 3, f"Expected 2-3 tags for {r['name']}, got {tags}"
+        lows = [t.lower() for t in tags]
+        assert len(lows) == len(set(lows)), f"Duplicate tags for {r['name']}: {tags}"
+        for t in tags:
+            assert re.fullmatch(r"[A-Za-z0-9]{3,26}", t), f"Invalid hashtag '{t}' for {r['name']}"
+            u = instagram_hashtag_url(t)
+            assert u == f"https://www.instagram.com/explore/tags/{t.lower()}/"
+        snippet = instagram_hashtags_html(str(r["name"]), str(r["state"]))
+        assert 'target="_blank"' in snippet and "https://www.instagram.com/explore/tags/" in snippet
+
+
 def test_generational_age_labels_have_no_numerical_ranges() -> None:
     from src.data_loader import AGE_GROUP_LABELS
 

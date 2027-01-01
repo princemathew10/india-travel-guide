@@ -36,6 +36,7 @@ from src.ui.styles import (
     google_maps_link_html,
     google_maps_url,
     inject_global_css,
+    instagram_hashtags_html,
     provenance_badge_html,
     rating_pill_html,
     timing_note_html,
@@ -270,7 +271,7 @@ total_insta = int(df["is_insta_trending"].sum())
 all_ig_label = f"All India ({total_insta})"
 ig_hdr_l, ig_hdr_r = st.columns([1.85, 1.35])
 with ig_hdr_l:
-    st.caption("Curated viral photo & reel spots across India — zero fabricated post counts. Click **✈️ Add to Tour Plan** to jump straight into Trip Planner with that stop queued.")
+    st.caption("Curated viral photo & reel spots across India — zero fabricated post counts. Click any **#hashtag** to browse live Instagram posts/reels for that spot, or **✈️ Add to Tour Plan** to route it in Trip Planner.")
 with ig_hdr_r:
     ig_scope = st.radio(
         "Instagram Trending scope",
@@ -309,6 +310,7 @@ else:
                 str(ir.get("rating_status", "estimated")),
                 str(ir.get("rating_source", "")),
             )
+            hashtags_html = instagram_hashtags_html(i_name, i_state)
             t_strip = timing_note_html(str(ir.get("best_time_of_day", "")), str(ir.get("least_crowded_time", "")))
             gmaps_a = google_maps_link_html(i_name, i_state, label="Maps ↗")
             card_html = _compact_html(
@@ -319,6 +321,7 @@ else:
                     <div class="travel-meta" style="margin-bottom:0.2rem;">{html.escape(i_state)} · {html.escape(str(ir['category']).title())}</div>
                     <div class="insta-hook">{html.escape(i_hook)}</div>
                     <div class="insta-spot">🎬 Reel spot: {html.escape(i_spot)}</div>
+                    {hashtags_html}
                     {t_strip}
                     <div class="card-actions" style="margin-top:0.35rem;padding-top:0.38rem;">
                         {gmaps_a}

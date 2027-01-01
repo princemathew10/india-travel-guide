@@ -89,6 +89,149 @@ def movie_stills_url(movie_name: str, location_name: str = "") -> str:
     return f"https://www.google.com/search?tbm=isch&q={quote_plus(q)}"
 
 
+_IG_HASHTAG_OVERRIDES: dict[str, list[str]] = {
+    "Double Decker Living Root Bridge, Nongriat": ["LivingRootBridge", "Nongriat", "Meghalaya"],
+    "Radhanagar Beach, Havelock (Swaraj Dweep)": ["RadhanagarBeach", "HavelockIsland", "Andaman"],
+    "Udaipur Lake Pichola & City Palace": ["LakePichola", "Udaipur", "Rajasthan"],
+    "Hawa Mahal & Pink City, Jaipur": ["HawaMahal", "PinkCity", "Jaipur"],
+    "Golden Temple (Sri Harmandir Sahib)": ["GoldenTemple", "Amritsar", "Punjab"],
+    "Rann of Kutch (White Desert)": ["RannOfKutch", "WhiteRann", "Gujarat"],
+    "Alleppey (Alappuzha) Backwaters": ["AlleppeyBackwaters", "Alleppey", "Kerala"],
+    "Srinagar (Dal Lake & Mughal Gardens)": ["DalLake", "Srinagar", "Kashmir"],
+    "Spiti Valley (Kaza & Key Monastery)": ["SpitiValley", "KeyMonastery", "HimachalPradesh"],
+    "Ooty (Udhagamandalam) & Coonoor": ["Ooty", "Coonoor", "Nilgiris"],
+    "Aru & Betaab Valley, Pahalgam": ["BetaabValley", "Pahalgam", "Kashmir"],
+    "Gateway of India & Marine Drive, Mumbai": ["MarineDrive", "GatewayOfIndia", "Mumbai"],
+    "Victoria Memorial & Park Street, Kolkata": ["VictoriaMemorial", "Kolkata", "WestBengal"],
+    "Rameswaram & Dhanushkodi": ["Dhanushkodi", "Rameswaram", "TamilNadu"],
+    "Cherrapunji (Sohra) & Nohkalikai Falls": ["NohkalikaiFalls", "Cherrapunji", "Meghalaya"],
+    "Dawki & Umngot River": ["Dawki", "UmngotRiver", "Meghalaya"],
+    "Fort Kochi & Mattancherry": ["FortKochi", "Kochi", "Kerala"],
+    "Tirthan Valley & Jibhi": ["TirthanValley", "Jibhi", "HimachalPradesh"],
+    "Nubra Valley & Hunder Dunes": ["NubraValley", "Hunder", "Ladakh"],
+    "Turtuk Village (Balti Frontier)": ["Turtuk", "NubraValley", "Ladakh"],
+    "Neil Island (Shaheed Dweep) Reefs": ["NeilIsland", "ShaheedDweep", "Andaman"],
+    "Diglipur & Ross and Smith Islands": ["RossAndSmithIsland", "Diglipur", "Andaman"],
+    "Udupi & Malpe St. Mary's Island": ["StMarysIsland", "Udupi", "Karnataka"],
+    "Kaas Plateau (Valley of Flowers)": ["KaasPlateau", "Satara", "Maharashtra"],
+    "Dong Valley (India's First Sunrise)": ["DongValley", "ArunachalPradesh", "NortheastIndia"],
+    "Wei Sawdong Three-Tier Waterfall": ["WeiSawdong", "Cherrapunji", "Meghalaya"],
+    "Indira Gandhi Tulip Festival, Srinagar": ["TulipGardenSrinagar", "Srinagar", "Kashmir"],
+    "Sula Vineyards & Nashik Wine Country": ["SulaVineyards", "Nashik", "Maharashtra"],
+    "Statue of Unity, Ekta Nagar": ["StatueOfUnity", "Kevadia", "Gujarat"],
+    "Rajgir Glass Bridge & Vulture Peak": ["RajgirGlassBridge", "Rajgir", "Bihar"],
+    "White Town & Promenade Beach": ["WhiteTownPondicherry", "Pondicherry", "Puducherry"],
+    "Fontainhas Latin Quarter, Panaji": ["Fontainhas", "Panjim", "Goa"],
+    "Hampi Group of Monuments": ["Hampi", "HampiRuins", "Karnataka"],
+    "Munnar Tea Hills": ["Munnar", "MunnarDiaries", "Kerala"],
+    "Varkala Cliff & Beach": ["VarkalaCliff", "Varkala", "Kerala"],
+    "Gandikota Grand Canyon": ["Gandikota", "GrandCanyonOfIndia", "AndhraPradesh"],
+    "Krang Suri Falls, Jaintia Hills": ["KrangSuriFalls", "Meghalaya", "NortheastIndia"],
+    "Valley of Flowers National Park": ["ValleyOfFlowers", "Uttarakhand", "Himalayas"],
+    "Patratu Valley & Dam": ["PatratuValley", "Jharkhand", "IncredibleIndia"],
+    "Meenakshi Amman Temple, Madurai": ["MeenakshiTemple", "Madurai", "TamilNadu"],
+    "Jaisalmer Golden Fort & Sam Dunes": ["JaisalmerFort", "SamSandDunes", "Rajasthan"],
+    "Mehrangarh Fort, Jodhpur": ["MehrangarhFort", "Jodhpur", "Rajasthan"],
+    "Chand Baori Stepwell, Abhaneri": ["ChandBaori", "Abhaneri", "Rajasthan"],
+    "Amber Fort, Jaipur": ["AmberFort", "Jaipur", "Rajasthan"],
+    "Charminar & Laad Bazaar": ["Charminar", "Hyderabad", "Telangana"],
+    "Coorg (Kodagu)": ["Coorg", "Kodagu", "Karnataka"],
+    "Keylong & Sissu (Lahaul)": ["Sissu", "Lahaul", "HimachalPradesh"],
+    "Dalhousie & Khajjiar": ["Khajjiar", "Dalhousie", "HimachalPradesh"],
+    "Lotus Temple & Sunder Nursery": ["LotusTemple", "SunderNursery", "Delhi"],
+    "Rumi Darwaza & Chota Imambara": ["RumiDarwaza", "Lucknow", "UttarPradesh"],
+    "Bekal Fort & Kasaragod Coast": ["BekalFort", "Kasaragod", "Kerala"],
+    "Mahabalipuram Shore Temple & Monuments": ["Mahabalipuram", "ShoreTemple", "TamilNadu"],
+    "Bhedaghat Marble Rocks, Jabalpur": ["Bhedaghat", "MarbleRocks", "MadhyaPradesh"],
+    "Papikondalu Godavari Gorge": ["Papikondalu", "Godavari", "AndhraPradesh"],
+    "Murudeshwar & Netrani Island": ["Murudeshwar", "NetraniIsland", "Karnataka"],
+    "Gangtok & Rumtek Monastery": ["Gangtok", "RumtekMonastery", "Sikkim"],
+    "Gurudongmar Lake, North Sikkim": ["GurudongmarLake", "NorthSikkim", "Sikkim"],
+    "Zuluk & Silk Route Loops": ["Zuluk", "OldSilkRoute", "Sikkim"],
+    "Tawang Monastery & Sela Pass": ["Tawang", "SelaPass", "ArunachalPradesh"],
+    "Shillong Cherry Blossom Festival": ["ShillongCherryBlossom", "Shillong", "Meghalaya"],
+    "Hornbill Festival, Kisama": ["HornbillFestival", "Nagaland", "NortheastIndia"],
+    "Dev Deepawali, Varanasi": ["DevDeepawali", "Varanasi", "UttarPradesh"],
+    "Durga Puja, Kolkata": ["DurgaPuja", "Kolkata", "WestBengal"],
+    "Rann Utsav, Dhordo": ["RannUtsav", "Dhordo", "Gujarat"],
+}
+
+_STATE_TAG_MAP: dict[str, str] = {
+    "Jammu & Kashmir": "Kashmir",
+    "Andaman & Nicobar Islands": "Andaman",
+    "Dadra & Nagar Haveli and Daman & Diu": "DamanAndDiu",
+}
+
+
+def _to_hashtag_token(raw: str, max_len: int = 24) -> str:
+    """Convert free text into a clean CamelCase alphanumeric Instagram hashtag (no #)."""
+    import re
+
+    norm = re.sub(r"['’]", "", str(raw or ""))
+    words = [w for w in re.split(r"[^A-Za-z0-9]+", norm) if w]
+    if not words:
+        return ""
+    built = ""
+    for w in words:
+        part = w[:1].upper() + w[1:]
+        if not built:
+            built = part
+        elif len(built) + len(part) <= max_len:
+            built += part
+        else:
+            break
+    cleaned = re.sub(r"[^A-Za-z0-9]", "", built)[:max_len]
+    return cleaned if len(cleaned) >= 3 else ""
+
+
+def instagram_hashtag_url(tag: str) -> str:
+    """Return direct Instagram hashtag explore page URL for a given tag."""
+    import re
+
+    slug = re.sub(r"[^a-z0-9]", "", str(tag or "").lower())
+    return f"https://www.instagram.com/explore/tags/{slug}/" if slug else "https://www.instagram.com/"
+
+
+def instagram_hashtags_for_place(name: str, state: str = "") -> list[str]:
+    """Return 2-3 clean, clickable CamelCase location hashtags for an Instagram Trending card."""
+    import re
+
+    nm = str(name or "").strip()
+    if nm in _IG_HASHTAG_OVERRIDES:
+        return list(_IG_HASHTAG_OVERRIDES[nm])
+
+    base = re.sub(r"\([^)]*\)", "", nm).strip()
+    pieces = [p.strip() for p in re.split(r"[,&/]", base) if p.strip()]
+    tags: list[str] = []
+    seen_low: set[str] = set()
+
+    def _add(cand: str) -> None:
+        tok = _to_hashtag_token(cand, max_len=24)
+        if tok and tok.lower() not in seen_low and len(tags) < 3:
+            tags.append(tok)
+            seen_low.add(tok.lower())
+
+    for pc in pieces[:2]:
+        _add(pc)
+    st_clean = str(state or "").strip()
+    if st_clean:
+        _add(_STATE_TAG_MAP.get(st_clean, st_clean))
+    if len(tags) < 2:
+        _add("IncredibleIndia")
+    return tags
+
+
+def instagram_hashtags_html(name: str, state: str = "") -> str:
+    """Render clickable Instagram hashtag pills linking straight to instagram.com/explore/tags/<tag>/."""
+    tags = instagram_hashtags_for_place(name, state)
+    pills = [
+        f'<a class="ig-hashtag-pill" href="{html.escape(instagram_hashtag_url(t), quote=True)}" '
+        f'target="_blank" rel="noopener noreferrer">#{html.escape(t)} ↗</a>'
+        for t in tags
+    ]
+    return f'<div class="ig-hashtag-row">{"".join(pills)}</div>'
+
+
 def compact_html(snippet: str) -> str:
     """Strip line indentation so CommonMark never wraps HTML blocks inside <pre><code>."""
     return "".join(line.strip() for line in snippet.splitlines())
@@ -534,7 +677,33 @@ def inject_global_css() -> None:
             font-size: 0.72rem;
             color: #6D28D9;
             font-weight: 600;
-            margin-bottom: 0.32rem;
+            margin-bottom: 0.30rem;
+        }
+        .ig-hashtag-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.30rem;
+            margin: 0.22rem 0 0.34rem 0;
+        }
+        a.ig-hashtag-pill {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(135deg, #FDF2F8 0%, #F5F3FF 100%);
+            color: #BE185D !important;
+            border: 1px solid rgba(236, 72, 153, 0.30);
+            border-radius: 999px;
+            padding: 0.14rem 0.50rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-decoration: none !important;
+            transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+            white-space: nowrap;
+        }
+        a.ig-hashtag-pill:hover {
+            background: linear-gradient(135deg, #FCE7F3 0%, #EDE9FE 100%);
+            border-color: #EC4899;
+            color: #9D174D !important;
+            transform: translateY(-1px);
         }
 
         /* 7-day Congestion Outlook Tiles */
