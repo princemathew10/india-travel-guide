@@ -1,4 +1,4 @@
-"""Route optimization, pacing checks, day-wise itinerary generation, and cost modeling."""
+"""Realistic route optimization, terrain-aware transport, seasonal warnings, hotel nights & itinerary engine."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from typing import Any
 import pandas as pd
 
 from src.config_loader import get_daily_cost_range, load_cost_config
-from src.data_loader import get_monthly_footfall_col, haversine_km
+from src.data_loader import get_monthly_footfall_col, haversine_km, parse_pipe_list
 from src.osm_client import get_nearby_osm_pois
 
 START_CITIES: dict[str, tuple[float, float]] = {
@@ -40,6 +40,83 @@ START_CITIES: dict[str, tuple[float, float]] = {
     "Coimbatore": (11.0168, 76.9558),
 }
 
+START_CITY_STATES: dict[str, str] = {
+    "New Delhi": "Delhi",
+    "Mumbai": "Maharashtra",
+    "Bengaluru": "Karnataka",
+    "Chennai": "Tamil Nadu",
+    "Kolkata": "West Bengal",
+    "Hyderabad": "Telangana",
+    "Pune": "Maharashtra",
+    "Ahmedabad": "Gujarat",
+    "Jaipur": "Rajasthan",
+    "Kochi": "Kerala",
+    "Guwahati": "Assam",
+    "Chandigarh": "Chandigarh",
+    "Lucknow": "Uttar Pradesh",
+    "Bhubaneswar": "Odisha",
+    "Thiruvananthapuram": "Kerala",
+    "Indore": "Madhya Pradesh",
+    "Bhopal": "Madhya Pradesh",
+    "Nagpur": "Maharashtra",
+    "Visakhapatnam": "Andhra Pradesh",
+    "Patna": "Bihar",
+    "Srinagar": "Jammu & Kashmir",
+    "Goa (Panaji)": "Goa",
+    "Dehradun": "Uttarakhand",
+    "Surat": "Gujarat",
+    "Coimbatore": "Tamil Nadu",
+}
+
+ISLAND_STATES = {"Andaman & Nicobar Islands", "Lakshadweep"}
+NO_RAIL_STATES = {"Ladakh", "Sikkim", "Arunachal Pradesh", "Meghalaya", "Manipur", "Mizoram", "Nagaland"}
+
+HILL_KEYWORDS = {
+    "manali", "spiti", "kasol", "tirthan", "jibhi", "bir", "dharamshala", "mcleod",
+    "chitkul", "sangla", "dalhousie", "khajjiar", "shimla", "kufri", "kasauli",
+    "keylong", "sissu", "gulmarg", "pahalgam", "sonamarg", "gurez", "doodhpathri",
+    "auli", "chopta", "munsiyari", "nainital", "mussoorie", "kedarnath", "badrinath",
+    "valley of flowers", "munnar", "wayanad", "thekkady", "vagamon", "coorg", "kodagu",
+    "chikmagalur", "sakleshpur", "ooty", "coonoor", "kodaikanal", "yercaud",
+    "darjeeling", "kalimpong", "sandakphu", "pachmarhi", "mahabaleshwar", "lonavala",
+    "matheran", "araku", "lambasingi", "mount abu", "saputara", "daringbadi",
+    "tawang", "ziro", "mechuka", "shillong", "cherrapunji", "sohra", "dawki", "gangtok",
+    "lachung", "pelling", "zuluk", "gurudongmar", "leh", "pangong", "nubra", "zanskar",
+    "hanle", "tso moriri", "kargil", "turtuk",
+}
+
+HIGH_ALTITUDE_KEYWORDS = {
+    "leh", "pangong", "nubra", "tso moriri", "zanskar", "hanle", "turtuk",
+    "spiti", "kaza", "chandratal", "gurudongmar", "sela", "tawang", "bum la",
+}
+
+WINTER_CLOSED_KEYWORDS = {
+    "rohtang", "spiti", "zanskar", "chandratal", "valley of flowers", "kedarnath",
+    "badrinath", "amarnath", "gurudongmar", "gurez", "sissu", "tso moriri", "hanle",
+}
+
+# (Nearest gateway airport, nearest railhead or None)
+GATEWAY_HUBS: dict[str, tuple[str, str | None]] = {
+    "Ladakh": ("Leh (IXL)", None),
+    "Andaman & Nicobar Islands": ("Port Blair (IXZ)", None),
+    "Lakshadweep": ("Agatti (AGX)", None),
+    "Sikkim": ("Bagdogra (IXB)", "New Jalpaiguri (NJP)"),
+    "Meghalaya": ("Guwahati (GAU)", "Guwahati (GHY)"),
+    "Arunachal Pradesh": ("Guwahati / Hollongi (HGI)", "Naharlagun / Guwahati"),
+    "Manipur": ("Imphal (IMF)", None),
+    "Mizoram": ("Lengpui (AJL)", None),
+    "Nagaland": ("Dimapur (DMU)", "Dimapur (DMV)"),
+    "Himachal Pradesh": ("Chandigarh / Bhuntar", "Chandigarh / Kalka"),
+    "Uttarakhand": ("Dehradun (DED)", "Haridwar / Kathgodam"),
+    "Jammu & Kashmir": ("Srinagar (SXR)", "Jammu Tawi / Katra"),
+    "West Bengal": ("Bagdogra (IXB)", "New Jalpaiguri (NJP)"),
+    "Kerala": ("Kochi (COK)", "Ernakulam / Aluva"),
+    "Tamil Nadu": ("Coimbatore / Madurai", "Mettupalayam / Madurai"),
+    "Karnataka": ("Mangaluru / Mysuru", "Mysuru / Hassan"),
+    "Maharashtra": ("Pune / Mumbai", "Pune / Karjat"),
+    "Andhra Pradesh": ("Visakhapatnam (VTZ)", "Visakhapatnam (VSKP)"),
+}
+
 
 def resolve_start_coords(start_city: str, destinations_df: pd.DataFrame | None = None) -> tuple[float, float]:
     if start_city in START_CITIES:
@@ -49,6 +126,28 @@ def resolve_start_coords(start_city: str, destinations_df: pd.DataFrame | None =
         if not hit.empty:
             return float(hit.iloc[0]["latitude"]), float(hit.iloc[0]["longitude"])
     return START_CITIES["New Delhi"]
+
+
+def _is_hill_destination(name: str, state: str) -> bool:
+    if state in NO_RAIL_STATES:
+        return True
+    low = str(name or "").lower()
+    return any(kw in low for kw in HILL_KEYWORDS)
+
+
+def _is_high_altitude(name: str, state: str) -> bool:
+    if state == "Ladakh":
+        return True
+    low = str(name or "").lower()
+    return any(kw in low for kw in HIGH_ALTITUDE_KEYWORDS)
+
+
+def _hub_label_for_stop(stop_name: str, state: str) -> str:
+    txt = str(stop_name).strip()
+    if "," in txt:
+        parts = [p.strip() for p in txt.split(",") if p.strip()]
+        return parts[-1] if len(parts[-1]) >= 4 else parts[0]
+    return txt.split("&")[0].strip() if "&" in txt else (txt or state)
 
 
 def _tour_length(start_coords: tuple[float, float], pts: list[tuple[float, float]]) -> float:
@@ -63,52 +162,137 @@ def _tour_length(start_coords: tuple[float, float], pts: list[tuple[float, float
 def _estimate_leg(
     from_name: str,
     to_name: str,
-    dist_km: float,
+    straight_km: float,
     luxury_level: str,
     num_travellers: int,
     cfg: dict[str, Any],
+    from_state: str = "",
+    to_state: str = "",
+    transport_pref: str = "auto",
+    is_return: bool = False,
 ) -> dict[str, Any]:
     tc = cfg["intercity_transport"]
     bands = tc["bands"]
     speeds = tc["speeds"]
     rates = tc["rates_inr"]
+    circ = tc.get("circuity", {"plains": 1.24, "mountain": 1.52, "island_sea": 1.15})
     max_transit_hrs = float(cfg["pacing_rules"]["max_transit_hours_without_transit_day"])
 
-    if dist_km <= 25:
-        mode = "Local road / cab"
-        est_hrs = max(0.5, dist_km / 30.0)
-        lo_total = hi_total = 0.0  # covered by local_travel bucket
-    elif dist_km <= float(bands["short_road_max_km"]):
-        mode = "Road / AC cab"
-        est_hrs = round(dist_km / float(speeds["road_kmh"]), 1)
-        rspec = rates["road_per_km"][luxury_level]
-        if rspec.get("shared_vehicle"):
-            vehicles = max(1, math.ceil(num_travellers / 4))
-            lo_total = dist_km * float(rspec["min"]) * vehicles
-            hi_total = dist_km * float(rspec["max"]) * vehicles
+    vehicles = max(1, math.ceil(num_travellers / 4))
+    group_note = " (Tempo Traveller / 2 SUVs)" if num_travellers >= 5 else ""
+    tolls = float(rates.get("cab_driver_toll_allowance_per_leg", {}).get(luxury_level, 0))
+    apt_band = rates.get("airport_transfer_per_vehicle", {}).get(luxury_level, {"min": 800, "max": 1800})
+    ferry_band = rates.get("ferry_per_leg_per_person", {}).get(luxury_level, {"min": 1000, "max": 1800})
+
+    from_island = from_state in ISLAND_STATES
+    to_island = to_state in ISLAND_STATES
+    is_hill_leg = _is_hill_destination(from_name, from_state) or _is_hill_destination(to_name, to_state)
+    no_rail_dest = to_state in NO_RAIL_STATES or from_state in NO_RAIL_STATES or to_island or from_island
+
+    road_mult = float(circ.get("mountain", 1.52)) if is_hill_leg else float(circ.get("plains", 1.24))
+    road_km = round(straight_km * road_mult, 1)
+    sea_km = round(straight_km * float(circ.get("island_sea", 1.15)), 1)
+    same_hub = False
+
+    # Case 1: Same base city / nearby landmark (<= 35 km on mainland or same island < 8 km)
+    if (straight_km <= 35.0 and not from_island and not to_island) or (from_island and to_island and straight_km < 8.0):
+        same_hub = True
+        mode = "Local transfer (same base hub)"
+        dist_display = max(5.0, road_km)
+        est_hrs = round(max(0.4, dist_display / (22.0 if is_hill_leg else 28.0)), 1)
+        lo_total = hi_total = 0.0
+
+    # Case 2: Island crossing or inter-island ferry
+    elif from_island or to_island:
+        if from_island and to_island and from_state == to_state:
+            mode = "Inter-island Ferry / Catamaran"
+            dist_display = sea_km
+            est_hrs = round(max(1.0, sea_km / float(speeds.get("ferry_kmh", 28.0)) + 0.8), 1)
+            lo_total = float(ferry_band["min"]) * num_travellers + float(apt_band["min"]) * 0.4 * vehicles
+            hi_total = float(ferry_band["max"]) * num_travellers + float(apt_band["max"]) * 0.4 * vehicles
         else:
-            lo_total = dist_km * float(rspec["min"]) * num_travellers
-            hi_total = dist_km * float(rspec["max"]) * num_travellers
-    elif dist_km <= float(bands["medium_train_max_km"]):
-        mode = "Train (Express / Vande Bharat)"
-        est_hrs = round(dist_km / float(speeds["train_kmh"]), 1)
-        tspec = rates["train_per_leg"][luxury_level]
-        lo_total = (float(tspec["base_min"]) + dist_km * float(tspec["per_km_min"])) * num_travellers
-        hi_total = (float(tspec["base_max"]) + dist_km * float(tspec["per_km_max"])) * num_travellers
+            hub_state = to_state if to_island else from_state
+            airport_lbl = GATEWAY_HUBS.get(hub_state, ("Island Airport", None))[0]
+            mode = f"Flight via {airport_lbl}" + (" + Island Transfer" if to_island else "")
+            dist_display = round(straight_km, 1)
+            est_hrs = round(float(speeds["flight_fixed_hrs"]) + straight_km / float(speeds["flight_speed_kmh"]) + 0.8, 1)
+            fspec = rates["flight_per_leg_per_person"][luxury_level]
+            lo_total = float(fspec["min"]) * num_travellers + float(apt_band["min"]) * vehicles
+            hi_total = float(fspec["max"]) * num_travellers + float(apt_band["max"]) * vehicles
+
+    # Case 3: Hill-station / rail-less Himalayan & Northeast destinations
+    elif is_hill_leg or to_state in NO_RAIL_STATES:
+        airport_lbl, railhead_lbl = GATEWAY_HUBS.get(to_state if to_state in GATEWAY_HUBS else from_state, ("Nearest Airport", None))
+        if road_km <= 280.0:
+            mode = f"Hill Cab / SUV{group_note}"
+            dist_display = road_km
+            est_hrs = round(road_km / float(speeds.get("mountain_road_kmh", 30.0)), 1)
+            rspec = rates["road_per_km"][luxury_level]
+            if rspec.get("shared_vehicle"):
+                lo_total = (road_km * float(rspec["min"]) + tolls) * vehicles
+                hi_total = (road_km * float(rspec["max"]) + tolls) * vehicles
+            else:
+                lo_total = road_km * float(rspec["min"]) * num_travellers
+                hi_total = road_km * float(rspec["max"]) * num_travellers
+        elif transport_pref == "train_road" and railhead_lbl and to_state != "Ladakh":
+            mode = f"Train to {railhead_lbl} + Hill Cab{group_note}"
+            dist_display = road_km
+            rail_km = max(120.0, road_km - 110.0)
+            est_hrs = round(rail_km / float(speeds["train_kmh"]) + 110.0 / float(speeds.get("mountain_road_kmh", 30.0)) + 1.0, 1)
+            tspec = rates["train_per_leg"][luxury_level]
+            rspec = rates["road_per_km"][luxury_level]
+            cab_lo = (110.0 * float(rspec["min"]) + tolls) * (vehicles if rspec.get("shared_vehicle") else num_travellers)
+            cab_hi = (110.0 * float(rspec["max"]) + tolls) * (vehicles if rspec.get("shared_vehicle") else num_travellers)
+            lo_total = (float(tspec["base_min"]) + rail_km * float(tspec["per_km_min"])) * num_travellers + cab_lo
+            hi_total = (float(tspec["base_max"]) + rail_km * float(tspec["per_km_max"])) * num_travellers + cab_hi
+        else:
+            note = " — Acclimatize 24h" if (to_state == "Ladakh" and not is_return) else ""
+            mode = f"Flight to {airport_lbl} + Hill Cab{note}"
+            dist_display = round(straight_km, 1)
+            est_hrs = round(float(speeds["flight_fixed_hrs"]) + straight_km / float(speeds["flight_speed_kmh"]) + (1.5 if to_state != "Ladakh" else 0.5), 1)
+            fspec = rates["flight_per_leg_per_person"][luxury_level]
+            lo_total = float(fspec["min"]) * num_travellers + float(apt_band["min"]) * 1.4 * vehicles
+            hi_total = float(fspec["max"]) * num_travellers + float(apt_band["max"]) * 1.4 * vehicles
+
+    # Case 4: Standard mainland plains
     else:
-        mode = "Flight"
-        est_hrs = round(float(speeds["flight_fixed_hrs"]) + dist_km / float(speeds["flight_speed_kmh"]), 1)
-        fspec = rates["flight_per_leg_per_person"][luxury_level]
-        lo_total = float(fspec["min"]) * num_travellers
-        hi_total = float(fspec["max"]) * num_travellers
+        max_road = 420.0 if transport_pref == "train_road" else float(bands["short_road_max_km"])
+        max_train = 1400.0 if transport_pref == "train_road" else (450.0 if transport_pref == "flight" else float(bands["medium_train_max_km"]))
+        if road_km <= max_road and not (transport_pref == "flight" and straight_km > 350):
+            mode = f"Highway Cab / AC Bus{group_note}"
+            dist_display = road_km
+            est_hrs = round(road_km / float(speeds["road_kmh"]), 1)
+            rspec = rates["road_per_km"][luxury_level]
+            if rspec.get("shared_vehicle"):
+                lo_total = (road_km * float(rspec["min"]) + tolls) * vehicles
+                hi_total = (road_km * float(rspec["max"]) + tolls) * vehicles
+            else:
+                lo_total = road_km * float(rspec["min"]) * num_travellers
+                hi_total = road_km * float(rspec["max"]) * num_travellers
+        elif road_km <= max_train and not no_rail_dest:
+            mode = "Train (Express / Vande Bharat)"
+            dist_display = road_km
+            est_hrs = round(road_km / float(speeds["train_kmh"]) + 1.0, 1)
+            tspec = rates["train_per_leg"][luxury_level]
+            lo_total = (float(tspec["base_min"]) + road_km * float(tspec["per_km_min"])) * num_travellers
+            hi_total = (float(tspec["base_max"]) + road_km * float(tspec["per_km_max"])) * num_travellers
+        else:
+            mode = "Flight + Airport Transfer"
+            dist_display = round(straight_km, 1)
+            est_hrs = round(float(speeds["flight_fixed_hrs"]) + straight_km / float(speeds["flight_speed_kmh"]), 1)
+            fspec = rates["flight_per_leg_per_person"][luxury_level]
+            lo_total = float(fspec["min"]) * num_travellers + float(apt_band["min"]) * vehicles
+            hi_total = float(fspec["max"]) * num_travellers + float(apt_band["max"]) * vehicles
 
     return {
         "from_name": from_name,
         "to_name": to_name,
-        "distance_km": round(dist_km, 1),
+        "distance_km": round(float(dist_display), 1),
         "recommended_mode": mode,
-        "est_hours": round(est_hrs, 1),
+        "est_hours": round(float(est_hrs), 1),
         "needs_transit_day": bool(est_hrs >= max_transit_hrs),
+        "same_hub": same_hub,
+        "is_return": is_return,
         "cost_min": int(round(lo_total / 50.0) * 50),
         "cost_max": int(round(hi_total / 50.0) * 50),
     }
@@ -121,6 +305,7 @@ def optimize_route(
     luxury_level: str = "Mid-range",
     num_travellers: int = 2,
     config: dict[str, Any] | None = None,
+    transport_pref: str = "auto",
 ) -> tuple[pd.DataFrame, list[dict[str, Any]]]:
     """Order selected destinations via nearest-neighbor + 2-opt refinement from start_coords."""
     cfg = config or load_cost_config()
@@ -158,15 +343,58 @@ def optimize_route(
     ordered_df = df.iloc[order].reset_index(drop=True)
     legs: list[dict[str, Any]] = []
     prev_name = start_city
+    prev_state = START_CITY_STATES.get(start_city, "")
     prev_coord = start_coords
     for _, row in ordered_df.iterrows():
         cur_coord = (float(row["latitude"]), float(row["longitude"]))
         dist = haversine_km(prev_coord[0], prev_coord[1], cur_coord[0], cur_coord[1])
-        legs.append(_estimate_leg(prev_name, str(row["name"]), dist, luxury_level, num_travellers, cfg))
+        cur_state = str(row.get("state", ""))
+        legs.append(
+            _estimate_leg(
+                prev_name,
+                str(row["name"]),
+                dist,
+                luxury_level,
+                num_travellers,
+                cfg,
+                from_state=prev_state,
+                to_state=cur_state,
+                transport_pref=transport_pref,
+            )
+        )
         prev_name = str(row["name"])
+        prev_state = cur_state
         prev_coord = cur_coord
 
     return ordered_df, legs
+
+
+def check_seasonal_feasibility(ordered_df: pd.DataFrame, month: str) -> list[str]:
+    """Return practical seasonal closure, monsoon wildlife, high-altitude AMS & weather advisories."""
+    m = month[:3].capitalize()
+    warnings: list[str] = []
+    seen_ams = False
+    for _, row in ordered_df.iterrows():
+        nm = str(row["name"])
+        st_name = str(row.get("state", ""))
+        low = nm.lower()
+        cat = str(row.get("category", "")).lower()
+
+        if any(kw in low for kw in WINTER_CLOSED_KEYWORDS) and m in {"Nov", "Dec", "Jan", "Feb", "Mar", "Apr"}:
+            if m in {"Nov", "Apr"} and "valley of flowers" not in low and "kedarnath" not in low:
+                warnings.append(f"❄️ **{nm}**: Shoulder snow/frost season in {m} — check local pass status & carry thermal layers.")
+            elif m in {"Dec", "Jan", "Feb", "Mar"} or "valley of flowers" in low or "kedarnath" in low or "badrinath" in low:
+                warnings.append(f"🚧 **{nm}**: Typically closed or heavily snowbound in {m} — verify road/temple opening before booking.")
+        if _is_high_altitude(nm, st_name) and not seen_ams:
+            warnings.append(f"🫁 **High-Altitude Acclimatization ({st_name})**: Plan 24h gentle rest on arrival to reduce AMS risk (>3,200 m).")
+            seen_ams = True
+        if cat == "wildlife" and m in {"Jul", "Aug", "Sep"}:
+            warnings.append(f"🌧️ **{nm}**: Core safari zones in most Indian national parks close during monsoon ({m}) — confirm buffer-zone permits.")
+
+        best_months = parse_pipe_list(row.get("best_months", ""))
+        if best_months and m not in best_months and len(best_months) <= 8:
+            warnings.append(f"🌤️ **{nm}**: {m} is outside peak window ({', '.join(best_months[:5])}) — expect warmer, wetter, or off-season conditions.")
+    return warnings[:8]
 
 
 def check_pacing(
@@ -175,32 +403,42 @@ def check_pacing(
     num_days: int,
     config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Check whether selected places + transit legs realistically fit inside num_days."""
+    """Check whether selected places + same-hub grouping + transit + AMS acclimatization fit inside num_days."""
     cfg = config or load_cost_config()
     default_stop_days = float(cfg["pacing_rules"].get("min_days_per_stop_default", 1.5))
 
     explore_days = 0.0
-    for _, row in ordered_df.iterrows():
+    has_high_alt = False
+    for idx, (_, row) in enumerate(ordered_df.iterrows()):
         rd = float(row.get("recommended_days", default_stop_days) or default_stop_days)
-        explore_days += max(0.5, min(rd, 3.0))
+        same_hub = idx < len(legs) and legs[idx].get("same_hub", False) and not legs[idx].get("is_return", False)
+        if same_hub:
+            explore_days += max(0.5, min(rd * 0.55, 1.0))
+        else:
+            explore_days += max(0.5, min(rd, 3.0))
+        if _is_high_altitude(str(row["name"]), str(row.get("state", ""))):
+            has_high_alt = True
 
-    transit_days = sum(1.0 for lg in legs if lg["needs_transit_day"])
-    raw_needed = explore_days + transit_days * 0.75
+    transit_days = sum(1.0 for lg in legs if lg["needs_transit_day"] and not lg.get("is_return", False))
+    return_transit = 0.75 if any(lg.get("is_return", False) and lg["needs_transit_day"] for lg in legs) else 0.0
+    ams_buffer = 1.0 if has_high_alt else 0.0
+
+    raw_needed = explore_days + transit_days * 0.7 + return_transit + ams_buffer
     min_recommended = max(1, int(math.ceil(raw_needed)))
-    too_many_stops = len(ordered_df) > max(1, int(math.floor(num_days * 1.25)))
+    too_many_stops = len(ordered_df) > max(1, int(math.floor(num_days * 1.35)))
 
     if num_days < min_recommended or too_many_stops:
         severity = "overpacked"
         is_overpacked = True
         warning = (
-            f"Overpacked itinerary warning: {len(ordered_df)} places plus transit need roughly "
-            f"**{min_recommended} days** (you chose **{num_days} days**). Consider removing "
-            f"{max(1, len(ordered_df) - max(1, num_days - int(transit_days)))} stop(s) or extending your trip."
+            f"Overpacked itinerary warning: {len(ordered_df)} places plus realistic transit"
+            f"{' & acclimatization' if ams_buffer > 0 else ''} need roughly **{min_recommended} days** "
+            f"(you chose **{num_days} days**). Consider trimming stop(s) or extending your trip."
         )
     elif num_days == min_recommended:
         severity = "tight"
         is_overpacked = False
-        warning = f"Tight but doable pace: {len(ordered_df)} places fit comfortably in {num_days} days with minimal buffer."
+        warning = f"Tight but doable pace: {len(ordered_df)} places fit inside {num_days} days with minimal buffer."
     else:
         severity = "ok"
         is_overpacked = False
@@ -211,15 +449,47 @@ def check_pacing(
         "severity": severity,
         "min_recommended_days": min_recommended,
         "explore_days_needed": round(explore_days, 1),
-        "transit_days_needed": round(transit_days, 1),
+        "transit_days_needed": round(transit_days + return_transit, 1),
+        "ams_buffer_days": ams_buffer,
         "total_distance_km": round(sum(lg["distance_km"] for lg in legs), 1),
         "warning_message": warning,
     }
 
 
+def _allocate_days_weighted(ordered_df: pd.DataFrame, legs: list[dict[str, Any]], num_days: int) -> list[int]:
+    """Allocate each day (0..num_days-1) to a stop index weighted by recommended_days."""
+    stops = ordered_df.to_dict("records")
+    n = len(stops)
+    if n == 0:
+        return []
+    weights = []
+    for i, s in enumerate(stops):
+        w = max(0.6, min(float(s.get("recommended_days", 1.5) or 1.5), 3.0))
+        if i < len(legs) and legs[i].get("same_hub", False) and not legs[i].get("is_return", False):
+            w *= 0.65
+        weights.append(w)
+    total_w = sum(weights)
+    if num_days <= n:
+        return [min(n - 1, int(d * n / num_days)) for d in range(num_days)]
+
+    # Start with >=1 day per stop, distribute extra days to highest-weight stops
+    counts = [1] * n
+    remaining = num_days - n
+    ideal = [w / total_w * num_days for w in weights]
+    while remaining > 0:
+        best_i = max(range(n), key=lambda idx: ideal[idx] - counts[idx])
+        counts[best_i] += 1
+        remaining -= 1
+    schedule: list[int] = []
+    for idx, c in enumerate(counts):
+        schedule.extend([idx] * c)
+    return schedule[:num_days]
+
+
 def _compute_cost_breakdown(
     ordered_df: pd.DataFrame,
     legs: list[dict[str, Any]],
+    day_stop_indices: list[int],
     month: str,
     num_days: int,
     num_travellers: int,
@@ -231,7 +501,6 @@ def _compute_cost_breakdown(
     rooms = max(1, math.ceil(num_travellers / int(spec.get("room_sharing_divisor", 2))))
     vehicles = max(1, math.ceil(num_travellers / int(spec.get("local_cab_sharing_cap", 4))))
 
-    # Transport: outbound legs + estimated return leg back to start city if > 25 km
     transport_min = sum(lg["cost_min"] for lg in legs)
     transport_max = sum(lg["cost_max"] for lg in legs)
 
@@ -241,10 +510,10 @@ def _compute_cost_breakdown(
     act_min = act_max = 0
 
     nights = max(0, num_days - 1)
-    # Allocate days across ordered stops proportionally
     stops = ordered_df.to_dict("records")
     for d in range(num_days):
-        stop = stops[min(len(stops) - 1, int(d * len(stops) / num_days))]
+        s_idx = day_stop_indices[d] if d < len(day_stop_indices) else min(len(stops) - 1, int(d * len(stops) / num_days))
+        stop = stops[s_idx]
         ff_lv = int(stop.get(ff_col, 3))
         tier = str(stop.get("city_tier", "tier_2_tourist_hub"))
         daily = get_daily_cost_range(luxury_level, tier, ff_lv, cfg)
@@ -259,7 +528,6 @@ def _compute_cost_breakdown(
         act_min += daily["activities_per_person"][0] * num_travellers
         act_max += daily["activities_per_person"][1] * num_travellers
 
-    # Add official ASI monument fees cleanly where stops are official ASI monuments
     asi_fee_indian = int(cfg["asi_official_entry_fees_inr"]["other_ticketed_indian"])
     asi_stops = sum(1 for s in stops if str(s.get("footfall_status")) == "official" and "ASI" in str(s.get("footfall_source", "")))
     if asi_stops > 0:
@@ -283,7 +551,7 @@ def _compute_cost_breakdown(
         "vehicles_assumed": vehicles,
         "nights_assumed": nights,
         "cost_status": str(cfg.get("cost_status", "estimated")),
-        "cost_source": "Calculated from config/cost_assumptions.yaml + official ASI entry fees where applicable",
+        "cost_source": "Calculated from config/cost_assumptions.yaml (terrain circuity + driver/toll + airport transfers) + official ASI fees",
     }
 
 
@@ -307,7 +575,7 @@ def _itinerary_to_csv(day_plan: list[dict[str, Any]], cost_breakdown: dict[str, 
             "Provenance": dp["provenance_note"],
         })
     for key, label in [
-        ("transport", "Intercity Transport"),
+        ("transport", "Intercity Transport (incl. return if selected)"),
         ("stay", f"Stay ({cost_breakdown['nights_assumed']} nights, {cost_breakdown['rooms_assumed']} room(s))"),
         ("food", "Food & Dining"),
         ("local_travel", f"Local Travel ({cost_breakdown['vehicles_assumed']} vehicle(s))"),
@@ -360,8 +628,10 @@ def build_itinerary(
     config: dict[str, Any] | None = None,
     osm_df: pd.DataFrame | None = None,
     destinations_df: pd.DataFrame | None = None,
+    return_to_start: bool = True,
+    transport_pref: str = "auto",
 ) -> dict[str, Any]:
-    """Generate complete optimized route, pacing warning, day-wise itinerary, cost split & CSV."""
+    """Generate realistic route, return leg, hotel base nights, seasonal warnings, distinct itinerary & costs."""
     cfg = config or load_cost_config()
     m_abbr = month[:3].capitalize()
     ff_col = get_monthly_footfall_col(m_abbr)
@@ -369,71 +639,162 @@ def build_itinerary(
     num_travellers = max(1, int(num_travellers))
 
     start_coords = resolve_start_coords(start_city, destinations_df)
-    ordered_df, legs = optimize_route(
-        start_coords, selected_df, start_city=start_city, luxury_level=luxury_level, num_travellers=num_travellers, config=cfg
+    ordered_df, outbound_legs = optimize_route(
+        start_coords,
+        selected_df,
+        start_city=start_city,
+        luxury_level=luxury_level,
+        num_travellers=num_travellers,
+        config=cfg,
+        transport_pref=transport_pref,
     )
-    pacing = check_pacing(ordered_df, legs, num_days, cfg)
-    cost_breakdown = _compute_cost_breakdown(ordered_df, legs, m_abbr, num_days, num_travellers, luxury_level, cfg)
 
+    all_legs = list(outbound_legs)
+    return_leg: dict[str, Any] | None = None
+    if return_to_start and not ordered_df.empty:
+        last_row = ordered_df.iloc[-1]
+        last_coord = (float(last_row["latitude"]), float(last_row["longitude"]))
+        ret_straight = haversine_km(last_coord[0], last_coord[1], start_coords[0], start_coords[1])
+        if ret_straight > 35.0:
+            return_leg = _estimate_leg(
+                str(last_row["name"]),
+                start_city,
+                ret_straight,
+                luxury_level,
+                num_travellers,
+                cfg,
+                from_state=str(last_row.get("state", "")),
+                to_state=START_CITY_STATES.get(start_city, ""),
+                transport_pref=transport_pref,
+                is_return=True,
+            )
+            all_legs.append(return_leg)
+
+    pacing = check_pacing(ordered_df, all_legs, num_days, cfg)
+    season_warnings = check_seasonal_feasibility(ordered_df, m_abbr)
+    day_stop_indices = _allocate_days_weighted(ordered_df, outbound_legs, num_days)
+    cost_breakdown = _compute_cost_breakdown(
+        ordered_df, all_legs, day_stop_indices, m_abbr, num_days, num_travellers, luxury_level, cfg
+    )
+
+    # Hotel base nights grouped by hub
+    hotel_stay_plan: list[dict[str, Any]] = []
     stops = ordered_df.to_dict("records")
-    day_plan: list[dict[str, Any]] = []
+    nights = max(0, num_days - 1)
+    if stops and nights > 0:
+        hub_map: dict[str, dict[str, Any]] = {}
+        hub_order: list[str] = []
+        for d in range(nights):
+            s = stops[day_stop_indices[d]]
+            hub_key = _hub_label_for_stop(str(s["name"]), str(s["state"]))
+            if hub_key not in hub_map:
+                hub_map[hub_key] = {"hub_name": hub_key, "state": str(s["state"]), "nights": 0}
+                hub_order.append(hub_key)
+            hub_map[hub_key]["nights"] += 1
+        hotel_stay_plan = [hub_map[k] for k in hub_order]
 
+    # Cache nearby venues per stop so multi-day stays rotate distinct dining/stay picks
+    stop_venues_cache: dict[int, list[dict[str, Any]]] = {}
+    if osm_df is not None and not osm_df.empty:
+        for i, stop in enumerate(stops):
+            near = get_nearby_osm_pois(
+                float(stop["latitude"]),
+                float(stop["longitude"]),
+                osm_df,
+                radius_km=22.0,
+                limit=8,
+                sort_by="rating",
+            )
+            v_list = []
+            for _, nr in near.iterrows():
+                v_list.append({
+                    "name": str(nr["name"]),
+                    "state": str(nr.get("state") or stop["state"]),
+                    "category": str(nr["category"]),
+                    "rating_score": float(nr.get("rating_score", 3.7) or 3.7),
+                    "latitude": float(nr["latitude"]),
+                    "longitude": float(nr["longitude"]),
+                })
+            stop_venues_cache[i] = v_list
+
+    day_plan: list[dict[str, Any]] = []
+    stop_day_counter: dict[int, int] = {}
     if stops:
-        # Assign each day to a stop along the route in order
         for d in range(1, num_days + 1):
-            stop_idx = min(len(stops) - 1, int((d - 1) * len(stops) / num_days))
+            stop_idx = day_stop_indices[d - 1]
             stop = stops[stop_idx]
-            prev_stop_idx = -1 if d == 1 else min(len(stops) - 1, int((d - 2) * len(stops) / num_days))
-            is_arrival_day = stop_idx != prev_stop_idx
-            leg = legs[stop_idx] if is_arrival_day and stop_idx < len(legs) else None
+            day_at_stop = stop_day_counter.get(stop_idx, 0) + 1
+            stop_day_counter[stop_idx] = day_at_stop
+            is_first_at_stop = day_at_stop == 1
+            is_final_day = d == num_days
+            leg = outbound_legs[stop_idx] if is_first_at_stop and stop_idx < len(outbound_legs) else None
 
             ff_lv = int(stop.get(ff_col, 3))
             crowd_adv = (
                 f"Peak ({ff_lv}/5) — book tickets & stays early" if ff_lv >= 5
-                else (f"Busy ({ff_lv}/5) — start mornings early" if ff_lv == 4 else f"Comfortable ({ff_lv}/5)")
+                else (f"Busy ({ff_lv}/5) — arrive early" if ff_lv == 4 else f"Comfortable ({ff_lv}/5)")
             )
+            bt = str(stop.get("best_time_of_day", "") or "").strip()
+            qt = str(stop.get("least_crowded_time", "") or "").strip()
+            all_near = stop_venues_cache.get(stop_idx, [])
+            offset = (day_at_stop - 1) * 2
+            day_venues = all_near[offset : offset + 3] if all_near[offset : offset + 3] else all_near[:3]
+            nearby_txt = (
+                ", ".join(f"{v['name']} ({v['category']}, ⭐{v['rating_score']:.1f})" for v in day_venues)
+                if day_venues else "Use Explore page for nearby venues"
+            )
+            primary_venue = day_venues[0]["name"] if day_venues else f"local favourites in {stop['state']}"
 
-            nearby_txt = "Use Explore page for nearby venues"
-            nearby_venues: list[dict[str, Any]] = []
-            if osm_df is not None and not osm_df.empty:
-                near = get_nearby_osm_pois(
-                    float(stop["latitude"]),
-                    float(stop["longitude"]),
-                    osm_df,
-                    radius_km=20.0,
-                    limit=3,
-                    sort_by="rating",
+            high_alt_first = is_first_at_stop and _is_high_altitude(str(stop["name"]), str(stop.get("state", "")))
+
+            if is_final_day and return_leg is not None:
+                day_type = "Explore + Return"
+                morning = f"Leisurely breakfast, final souvenir walk & hotel check-out around {stop['name']}."
+                afternoon = (
+                    f"Depart {return_leg['from_name']} → {return_leg['to_name']} via "
+                    f"{return_leg['recommended_mode']} ({return_leg['distance_km']:.0f} km, ~{return_leg['est_hours']} hrs)."
                 )
-                if not near.empty:
-                    parts = []
-                    for _, nr in near.iterrows():
-                        r_val = float(nr.get("rating_score", 3.7) or 3.7)
-                        parts.append(f"{nr['name']} ({nr['category']}, ⭐{r_val:.1f})")
-                        nearby_venues.append({
-                            "name": str(nr["name"]),
-                            "state": str(nr.get("state") or stop["state"]),
-                            "category": str(nr["category"]),
-                            "rating_score": r_val,
-                            "latitude": float(nr["latitude"]),
-                            "longitude": float(nr["longitude"]),
-                        })
-                    nearby_txt = ", ".join(parts)
-
-            if leg and leg["distance_km"] > 25:
-                day_type = "Transit + Explore" if leg["needs_transit_day"] else "Travel + Sightseeing"
-                morning = f"Depart {leg['from_name']} → {stop['name']} via {leg['recommended_mode']} ({leg['distance_km']:.0f} km, ~{leg['est_hours']} hrs)"
+                evening = f"Arrive back in {start_city} — trip complete!"
+            elif leg and leg["distance_km"] > 35 and not leg.get("same_hub", False) and leg["needs_transit_day"]:
+                day_type = "Transit & Arrival"
+                morning = (
+                    f"Depart {leg['from_name']} → {stop['name']} via {leg['recommended_mode']} "
+                    f"({leg['distance_km']:.0f} km, ~{leg['est_hours']} hrs door-to-door)."
+                )
+                if high_alt_first:
+                    afternoon = f"Hotel check-in, hydrate well & take it easy to acclimatize at high altitude around {stop['name']}."
+                    evening = f"Light sunset stroll, warm local soup/dinner at {primary_venue} & early rest."
+                else:
+                    afternoon = f"Check in to your stay, freshen up & take an easy orientation walk near {stop['name']}."
+                    evening = f"Unwind at sunset viewpoint and dine at {primary_venue}."
+            elif leg and leg["distance_km"] > 35 and not leg.get("same_hub", False):
+                day_type = "Travel + Orientation"
+                morning = (
+                    f"Travel {leg['from_name']} → {stop['name']} via {leg['recommended_mode']} "
+                    f"({leg['distance_km']:.0f} km, ~{leg['est_hours']} hrs)."
+                )
+                afternoon = f"Lunch & first look around {stop['name']} — {str(stop['description'])[:105]}"
+                evening = f"Golden-hour viewpoint, local bazaar stroll & dinner at {primary_venue}."
+            elif day_at_stop == 1 or (day_at_stop == 2 and high_alt_first):
+                day_type = "Signature Highlight"
+                morning = (
+                    f"Beat-the-crowd entry at {stop['name']} ({bt or 'early morning'})"
+                    + (f" — quietest window: {qt}." if qt else ".")
+                )
+                afternoon = f"Regional lunch & deep dive into {stop['category']} sights — {str(stop['description'])[:110]}"
+                evening = f"Sunset deck, artisan markets & top-rated dining at {primary_venue}."
+            elif day_at_stop == 2:
+                day_type = "Culture & Slow Explore"
+                morning = f"Start slow with a heritage walk, café breakfast & secondary viewpoints around {stop['name']}."
+                afternoon = f"Guided local experience, craft workshops or scenic nearby excursion around {stop['state']}."
+                evening = f"Evening promenade, nightlife/local treats & dinner at {primary_venue}."
             else:
-                day_type = "Explore"
-                morning = f"Explore {stop['name']} ({stop['category']}) at relaxed pace; ideal early light"
+                day_type = "Day Trip & Unwind"
+                morning = f"Take a relaxed half-day excursion or hidden-gem loop within 30 km of {stop['name']}."
+                afternoon = f"Long regional lunch, free time for photography, shopping or spa/rest before peak afternoon sun."
+                evening = f"Farewell sunset spot & dinner at {primary_venue}."
 
-            afternoon = f"Local lunch & key landmarks around {stop['name']} — {str(stop['description'])[:110]}"
-            evening = (
-                f"Unwind at scenic viewpoints, local markets, or dining spots near {stop['name']} ({stop['state']})"
-                if stop["category"] not in {"pubs", "clubs"}
-                else f"Enjoy evening nightlife & dining at {stop['name']}"
-            )
             prov = f"Footfall: {str(stop['footfall_status']).upper()} | Cost: {cost_breakdown['cost_status'].upper()}"
-
             day_plan.append({
                 "day": d,
                 "stop_name": str(stop["name"]),
@@ -446,7 +807,7 @@ def build_itinerary(
                 "evening": evening,
                 "crowd_advisory": crowd_adv,
                 "nearby_food_stay": nearby_txt,
-                "nearby_venues": nearby_venues,
+                "nearby_venues": day_venues,
                 "provenance_note": prov,
             })
 
@@ -457,7 +818,12 @@ def build_itinerary(
         "start_city": start_city,
         "start_coords": start_coords,
         "ordered_places": ordered_df,
-        "legs": legs,
+        "legs": all_legs,
+        "outbound_legs": outbound_legs,
+        "return_leg": return_leg,
+        "return_to_start": return_to_start,
+        "hotel_stay_plan": hotel_stay_plan,
+        "season_warnings": season_warnings,
         "pacing": pacing,
         "day_plan": day_plan,
         "cost_breakdown": cost_breakdown,

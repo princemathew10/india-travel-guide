@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-27T08:23:29.995408+00:00",
+  "generated_at_utc": "2027-01-01T16:16:38.154408+00:00",
   "dataset_summary": {
     "total_places": 734,
     "travel_destinations": 484,
@@ -7,7 +7,7 @@
     "osm_pois_cached_total": 1206,
     "triangulated_ratings_in_pois": 136,
     "triangulated_ratings_in_places": 144,
-    "insta_trending_count": 32,
+    "insta_trending_count": 90,
     "min_places_per_state": 8,
     "states_and_uts_covered": 36,
     "categories_covered": 14,
@@ -30,18 +30,18 @@
     "official_footfall_records": 68,
     "estimated_footfall_records": 666,
     "asi_monuments_linked": 66,
-    "movie_locations_count": 139,
-    "movie_trending_count": 77,
+    "movie_locations_count": 162,
+    "movie_trending_count": 111,
     "movie_industries_covered": {
-      "Bollywood": 46,
-      "Kollywood": 24,
-      "Tollywood": 22,
-      "Mollywood": 19,
-      "Sandalwood": 14,
-      "Other Indian Cinema": 14
+      "Bollywood": 64,
+      "Kollywood": 26,
+      "Tollywood": 23,
+      "Sandalwood": 17,
+      "Mollywood": 16,
+      "Other Indian Cinema": 16
     },
-    "movie_poster_thumbs_cached": 137,
-    "movie_place_thumbs_cached": 117
+    "movie_place_thumbs_cached": 162,
+    "movie_poster_thumbs_cached": 158
   },
   "official_sources": [
     {
@@ -90,11 +90,11 @@
       "reference_url": "https://www.theworlds50best.com/"
     },
     {
-      "name": "Reel Point Filming Locations & Wikipedia MediaWiki Thumbnails",
-      "coverage": "139 cross-verified filming locations across Bollywood, Kollywood, Tollywood, Mollywood, Sandalwood, Marathi, Bengali, Punjabi, Gujarati, Assamese & Odia cinema",
+      "name": "Reel Point Filming Locations & Wikipedia Location Photography",
+      "coverage": "162 unique iconic filming places across Bollywood, Kollywood, Tollywood, Mollywood, Sandalwood, Marathi, Bengali, Punjabi, Gujarati, Assamese, Odia & international shoots",
       "status": "verified (media citations, state tourism boards & Wikipedia pageimages API)",
       "reference_url": "https://en.wikipedia.org/w/api.php",
-      "notes": "Generated 2026-12-30T15:32:27.027410+00:00 with cached Wikipedia thumbnails via batched MediaWiki pageimages API (zero runtime API calls, zero paid keys)."
+      "notes": "Generated 2027-01-01T16:20:55.266527+00:00 ordered by iconic place prestige with location-first high-res Wikimedia photography (zero runtime API calls, zero paid keys)."
     }
   ],
   "estimation_methods": {

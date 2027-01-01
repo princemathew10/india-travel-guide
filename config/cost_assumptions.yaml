@@ -95,9 +95,17 @@ seasonal_multipliers:
   5: 1.35
 
 intercity_transport:
+  # Route circuity multipliers applied to straight-line Haversine distance
+  circuity:
+    plains: 1.24
+    mountain: 1.52
+    island_sea: 1.15
+
   # Average door-to-door speeds & buffers for pacing calculations
   speeds:
-    road_kmh: 50
+    road_kmh: 52
+    mountain_road_kmh: 30
+    ferry_kmh: 28
     train_kmh: 65
     flight_speed_kmh: 650
     flight_fixed_hrs: 4.0
@@ -105,11 +113,42 @@ intercity_transport:
   # Distance bands (km) -> default mode & per-person/leg min-max INR estimates
   bands:
     short_road_max_km: 300
-    medium_train_max_km: 800
+    medium_train_max_km: 850
 
   # Per-person cost formulas by luxury level for each transport mode
   # (road is shared across up to 4 travellers per vehicle for Mid-range/Premium/Luxury)
   rates_inr:
+    cab_driver_toll_allowance_per_leg:
+      Budget: 0
+      Mid-range: 500
+      Premium: 800
+      Luxury: 1200
+    airport_transfer_per_vehicle:
+      Budget:
+        min: 400
+        max: 900
+      Mid-range:
+        min: 1000
+        max: 2200
+      Premium:
+        min: 1800
+        max: 3500
+      Luxury:
+        min: 3000
+        max: 5500
+    ferry_per_leg_per_person:
+      Budget:
+        min: 700
+        max: 1300
+      Mid-range:
+        min: 1100
+        max: 1900
+      Premium:
+        min: 1800
+        max: 2800
+      Luxury:
+        min: 2500
+        max: 4000
     road_per_km:
       Budget:
         min: 2.0

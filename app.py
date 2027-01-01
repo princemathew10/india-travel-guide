@@ -42,7 +42,10 @@ df, osm_df, movies_df, states_df, asi_df, manifest = _load_all()
 
 render_hero(
     "India Travel Guide",
-    "Explore 730+ active destinations, 139 cross-verified movie filming locations (Reel Point), Instagram-trending spots, top-rated stays & nightlife across all 36 States & UTs — powered by official MoT/ASI stats, modeled congestion forecasts & complete official India maps.",
+    "Explore 730+ active destinations, {movie_n} iconic movie filming locations (Reel Point), {insta_n} Instagram-trending spots, top-rated stays & nightlife across all 36 States & UTs — powered by official MoT/ASI stats, modeled congestion forecasts & complete official India maps.".format(
+        movie_n=len(movies_df),
+        insta_n=int(df["is_insta_trending"].sum()) if "is_insta_trending" in df.columns else 0,
+    ),
 )
 
 total_places = len(df)
@@ -75,9 +78,9 @@ st.markdown(
             <div class="kpi-sub">1-click Add to Tour Plan</div>
         </div>
         <div class="kpi-card indigo">
-            <div class="kpi-label">Reel Point Films</div>
+            <div class="kpi-label">Reel Point Places</div>
             <div class="kpi-value">{movie_n}</div>
-            <div class="kpi-sub">6 Indian film industries</div>
+            <div class="kpi-sub">Iconic spots · 6 film industries</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-label">Verified Signals</div>
@@ -94,14 +97,14 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Navigation guide cards (balanced 3 + 3 grid)
+# Navigation guide cards (clean 3 + 2 grid)
 st.subheader("Explore the Dashboard")
 c1, c2, c3 = st.columns(3)
 with c1:
     st.markdown(
-        """<div class="travel-card accent">
+        f"""<div class="travel-card accent">
             <h4>🗺️ 1. Explore</h4>
-            <p class="travel-desc">Interactive 12-month Play Year bar, pure visitor heatmap, Monthly Pulse panel, Instagram-trending reel picks with 1-click Tour Plan links, Predictive Congestion Forecaster &amp; active nearby venues.</p>
+            <p class="travel-desc">Interactive 12-month Play Year bar, pure visitor heatmap, Monthly Pulse panel, {insta_n} Instagram-trending reel picks with 1-click Tour Plan links, Predictive Congestion Forecaster &amp; active nearby venues.</p>
         </div>""",
         unsafe_allow_html=True,
     )
@@ -118,37 +121,28 @@ with c2:
 with c3:
     st.markdown(
         """<div class="travel-card gold">
-            <h4>🎒 3. My Travels</h4>
-            <p class="travel-desc">Log places you have already visited (searchable multi-select + CSV save/upload) and get 5 tailored, explained picks with best/quietest visiting times.</p>
-        </div>""",
-        unsafe_allow_html=True,
-    )
-    st.page_link("pages/3_My_Travels.py", label="Open My Travels →", icon="🎒")
-
-c4, c5, c6 = st.columns(3)
-with c4:
-    st.markdown(
-        """<div class="travel-card">
-            <h4>✨ 4. Find My Vibe</h4>
+            <h4>✨ 3. Find My Vibe</h4>
             <p class="travel-desc">Mix calm/party, crowds, terrain, legacy/offbeat, adventure/relaxation, group type, spiritual, food, nightlife, wildlife, weather, budget &amp; accessibility with ranked scores on the map.</p>
         </div>""",
         unsafe_allow_html=True,
     )
     st.page_link("pages/4_Find_My_Vibe.py", label="Open Find My Vibe →", icon="✨")
-with c5:
+
+c4, c5 = st.columns(2)
+with c4:
     st.markdown(
         """<div class="travel-card accent">
-            <h4>🧳 5. Trip Planner</h4>
-            <p class="travel-desc">Pick destinations (or send straight from Explore's Insta cards &amp; Reel Point), optimize routes, view pacing alerts, best/quietest hours, Google Maps links, cost splits &amp; CSV export.</p>
+            <h4>🧳 4. Trip Planner</h4>
+            <p class="travel-desc">Realistic India routing (flight/ferry/hill-cab logic, round-trip return legs, hotel base nights), seasonal &amp; altitude warnings, distinct day-wise itineraries, cost splits &amp; CSV export.</p>
         </div>""",
         unsafe_allow_html=True,
     )
     st.page_link("pages/5_Trip_Planner.py", label="Open Trip Planner →", icon="🧳")
-with c6:
+with c5:
     st.markdown(
-        """<div class="travel-card gold">
-            <h4>🎬 6. Reel Point (Movie Booth)</h4>
-            <p class="travel-desc">Discover 139 cross-verified filming spots from Bollywood, Kollywood, Tollywood, Mollywood, Sandalwood &amp; regional cinema — with scene tags, posters, YouTube links &amp; Tour Plan buttons.</p>
+        f"""<div class="travel-card gold">
+            <h4>🎬 5. Reel Point (Movie Booth)</h4>
+            <p class="travel-desc">Discover {movie_n} unique iconic Indian filming places with real location photography, associated movie scenes, YouTube clip links &amp; 1-click Tour Plan buttons across 6 film industries.</p>
         </div>""",
         unsafe_allow_html=True,
     )

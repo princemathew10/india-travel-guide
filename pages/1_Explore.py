@@ -263,26 +263,30 @@ st.markdown(
     '<div class="section-kicker">📸 Most Trending on Instagram <span class="section-pill-tag">Reel-Worthy Picks</span></div>',
     unsafe_allow_html=True,
 )
-ig_hdr_l, ig_hdr_r = st.columns([2.2, 1.0])
+total_insta = int(df["is_insta_trending"].sum())
+all_ig_label = f"All India ({total_insta})"
+ig_hdr_l, ig_hdr_r = st.columns([1.85, 1.35])
 with ig_hdr_l:
     st.caption("Curated viral photo & reel spots across India — zero fabricated post counts. Click **✈️ Add to Tour Plan** to jump straight into Trip Planner with that stop queued.")
 with ig_hdr_r:
     ig_scope = st.radio(
         "Instagram Trending scope",
-        ["All India (32)", "Show top 9", "Match filters"],
-        index=1,
+        ["Show top 9", "Show top 24", all_ig_label, "Match filters"],
+        index=0,
         horizontal=True,
         label_visibility="collapsed",
     )
 
 insta_df = df[df["is_insta_trending"]].copy() if ig_scope != "Match filters" else filtered[filtered["is_insta_trending"]].copy()
 if insta_df.empty:
-    st.info("No Instagram-trending spots match the active filters. Switch to **All India (32)** to browse them all.")
+    st.info(f"No Instagram-trending spots match the active filters. Switch to **{all_ig_label}** to browse them all.")
 else:
     if vis_col in insta_df.columns:
         insta_df = insta_df.sort_values([vis_col, "rating_score", "name"], ascending=[False, False, True])
     if ig_scope == "Show top 9":
         insta_df = insta_df.head(9)
+    elif ig_scope == "Show top 24":
+        insta_df = insta_df.head(24)
 
     if st.session_state["trip_plan_picks"]:
         queued_str = ", ".join(st.session_state["trip_plan_picks"][:5])

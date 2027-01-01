@@ -394,6 +394,7 @@ def build_trip_route_map(
     start_city: str,
     ordered_df: pd.DataFrame,
     legs: list[dict[str, Any]],
+    return_to_start: bool = False,
 ) -> folium.Map:
     """Plot start city and numbered optimized route stops connected by polylines over OSM + official India borders."""
     m = _base_map([start_coords[0], start_coords[1]], zoom_start=5, fit_india=False)
@@ -442,8 +443,17 @@ def build_trip_route_map(
             weight=3.8,
             opacity=0.9,
             dash_array="8, 6",
-            tooltip="Optimized travel route",
+            tooltip="Optimized outbound route",
         ).add_to(m)
+        if return_to_start:
+            folium.PolyLine(
+                locations=[pts[-1], pts[0]],
+                color="#EC4899",
+                weight=2.8,
+                opacity=0.82,
+                dash_array="4, 7",
+                tooltip=f"Return leg to {start_city}",
+            ).add_to(m)
         lats = [p[0] for p in pts]
         lons = [p[1] for p in pts]
         m.fit_bounds([[min(lats) - 1.0, min(lons) - 1.0], [max(lats) + 1.0, max(lons) + 1.0]])
@@ -465,7 +475,7 @@ INDUSTRY_COLORS = {
 
 
 def build_reel_point_map(df: pd.DataFrame) -> folium.Map:
-    """Plot cross-verified Indian movie filming locations colored by film industry over OSM + official India borders."""
+    """Plot unique iconic Indian filming places colored by signature film industry over OSM + official India borders."""
     m = _base_map(INDIA_CENTER, zoom_start=4, fit_india=True)
     if df.empty:
         folium.LayerControl().add_to(m)
@@ -488,14 +498,19 @@ def build_reel_point_map(df: pd.DataFrame) -> folium.Map:
         ind_lbl = str(r.get("industry", ind_grp))
         scene_tag = str(r.get("scene_tag", ""))
         scene_desc = str(r.get("scene_description", ""))[:155]
+        also_in = str(r.get("also_featured_in", "") or "").strip()
         song = str(r.get("famous_song_or_quote", "") or "").strip()
         best_t = str(r.get("best_time_of_day", "") or "").strip()
         is_tr = bool(r.get("is_trending", False))
 
         trend_chip = (
             '<span style="background:#FEE2E2;color:#B91C1C;padding:1px 6px;border-radius:10px;'
-            'font-size:10px;font-weight:700;margin-left:4px;">🔥 Trending</span>'
+            'font-size:10px;font-weight:700;margin-left:4px;">🔥 Iconic</span>'
             if is_tr else ""
+        )
+        also_html = (
+            f'<div style="font-size:10px;color:#475569;margin-top:3px;"><b>Also seen in:</b> {html.escape(also_in)}</div>'
+            if also_in else ""
         )
         song_html = (
             f'<div style="font-size:10.5px;color:#7C3AED;margin:3px 0;">🎵 {html.escape(song)}</div>'
@@ -507,16 +522,16 @@ def build_reel_point_map(df: pd.DataFrame) -> folium.Map:
             if best_t else ""
         )
         popup_html = (
-            f'<div style="font-family:Inter,Arial,sans-serif;width:268px;line-height:1.38;">'
+            f'<div style="font-family:Inter,Arial,sans-serif;width:272px;line-height:1.38;">'
             f'<div style="margin-bottom:4px;">'
             f'<span style="background:{color};color:#FFFFFF;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700;">'
             f'{html.escape(ind_lbl)}</span>{trend_chip}</div>'
-            f'<div style="font-size:13.5px;font-weight:800;color:#0F172A;">{html.escape(movie)} ({year})</div>'
-            f'<div style="font-size:11px;color:#64748B;margin-bottom:5px;">📍 {html.escape(loc)} · {html.escape(state)}</div>'
+            f'<div style="font-size:13.5px;font-weight:800;color:#0F172A;">📍 {html.escape(loc)}</div>'
+            f'<div style="font-size:11px;color:#64748B;margin-bottom:5px;">{html.escape(state)}</div>'
             f'<div style="font-size:11px;background:#FDF2F8;color:#9D174D;border:1px solid #FBCFE8;border-radius:6px;padding:3px 6px;margin-bottom:4px;font-weight:700;">'
-            f'🎬 {html.escape(scene_tag)}</div>'
+            f'🎬 {html.escape(scene_tag)} · {html.escape(movie)} ({year})</div>'
             f'<div style="font-size:11px;color:#334155;">{html.escape(scene_desc)}</div>'
-            f'{song_html}{time_html}'
+            f'{also_html}{song_html}{time_html}'
             f'{_popup_gmaps_link(loc, state)}</div>'
         )
         folium.CircleMarker(
@@ -527,8 +542,8 @@ def build_reel_point_map(df: pd.DataFrame) -> folium.Map:
             fill=True,
             fill_color=color,
             fill_opacity=0.92,
-            tooltip=f"{movie} ({year}) — {loc}",
-            popup=folium.Popup(popup_html, max_width=290),
+            tooltip=f"{loc} ({state}) — 🎬 {movie} ({year})",
+            popup=folium.Popup(popup_html, max_width=292),
         ).add_to(cluster)
 
     folium.LayerControl().add_to(m)

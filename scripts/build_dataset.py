@@ -174,6 +174,239 @@ INSTAGRAM_TRENDING: dict[str, dict[str, str]] = {
         "hook": "Powder-white curve backed by rainforest palms and mirror-calm turquoise surf.",
         "spot": "Far northern cove stretch during golden sunset",
     },
+    # Expanded trending reel & photography destinations (verbatim match to destinations.csv)
+    "Nubra Valley & Hunder Dunes": {
+        "hook": "Surreal cold-desert silver dunes framed by snowy Karakoram peaks and double-humped camels.",
+        "spot": "Hunder dune ridges at sunset & Diskit Maitreya overlook",
+    },
+    "Hanle Dark Sky Reserve": {
+        "hook": "Crystal-clear Milky Way arcs stretching over high-altitude gompas in India's darkest sky.",
+        "spot": "Hanle Monastery ridge during new-moon astrophoto hours",
+    },
+    "Tso Moriri": {
+        "hook": "Remote cobalt-blue Himalayan lake ringed by snow ridges and grazing Tibetan wild asses.",
+        "spot": "Korzok village crest overlooking the northern shore",
+    },
+    "Turtuk Village (Balti Frontier)": {
+        "hook": "Apricot orchards, glacial streams, and warm Balti stone lanes near the northern frontier.",
+        "spot": "Shyok suspension bridge & upper monastery terrace",
+    },
+    "Gulmarg": {
+        "hook": "Powdery winter ski slopes, pine forests, and soaring gondola views above cloud blankets.",
+        "spot": "Apharwat Phase-2 ridge & snow-draped St. Mary's Church",
+    },
+    "Aru & Betaab Valley, Pahalgam": {
+        "hook": "Postcard alpine meadows and emerald Lidder streams straight out of classic Bollywood frames.",
+        "spot": "Betaab Valley footbridge & Aru riverside cabin loop",
+    },
+    "Indira Gandhi Tulip Festival, Srinagar": {
+        "hook": "Millions of rainbow tulips sweeping down Zabarwan foothills overlooking Dal Lake.",
+        "spot": "Central terraced fountain aisle at soft morning light",
+    },
+    "Gurez Valley": {
+        "hook": "Untouched pyramid peak reflections along the turquoise Kishanganga River.",
+        "spot": "Habba Khatoon cliff curve & Dawar village bridge",
+    },
+    "Kasol & Parvati Valley": {
+        "hook": "Roaring glacier rivers, pine-framed cafe decks, and moody mountain mist vibes.",
+        "spot": "Chalal river trail bridge & Tosh village sunset balcony",
+    },
+    "Chitkul & Sangla Valley": {
+        "hook": "India's last inhabited Kinnaur hamlet with crisp wooden homes facing towering peaks.",
+        "spot": "Baspa Riverbank boulders & Chitkul cliff curve",
+    },
+    "Dalhousie & Khajjiar": {
+        "hook": "Deodar-ringed emerald meadow bowl nicknamed Mini Switzerland under alpine skies.",
+        "spot": "Khajjiar lake edge trail & Kalatop pine canopy walk",
+    },
+    "Keylong & Sissu (Lahaul)": {
+        "hook": "Dramatic glacier-fed waterfall cliffs emerging right beyond the Atal Tunnel.",
+        "spot": "Sissu Lake mirror reflection & Palden Lhamo waterfall",
+    },
+    "Valley of Flowers National Park": {
+        "hook": "UNESCO high-altitude carpet of wild blue poppies and alpine blooms in misty cliffs.",
+        "spot": "Pushpawati bridge crest during late July–August bloom",
+    },
+    "Auli Ski Resort": {
+        "hook": "Panoramic Nanda Devi snow walls framing cable-car sweeps and sunlit ski runs.",
+        "spot": "Gorson Bugyal alpine ridge & Chairlift viewpoint",
+    },
+    "Chopta & Tungnath": {
+        "hook": "World's highest Shiva shrine reached via rhododendron ridges and golden sunrise peaks.",
+        "spot": "Chandrashila summit crest at first dawn light",
+    },
+    "Nainital Lake District": {
+        "hook": "Emerald pear-shaped crater lake ringed by brightly lit hills and heritage boats.",
+        "spot": "Tiffin Top overlook & sunset paddle on Naini Lake",
+    },
+    "Mussoorie": {
+        "hook": "Nostalgic winterline sunsets spilling crimson clouds across Doon Valley ridges.",
+        "spot": "George Everest peak trail & Landour Char Dukaan lane",
+    },
+    "Gurudongmar Lake, North Sikkim": {
+        "hook": "High-altitude sacred mirror lake at 17,800 ft ringed by stark vertical ice walls.",
+        "spot": "Early-morning wooden prayer-flag shoreline deck",
+    },
+    "Zuluk & Silk Route Loops": {
+        "hook": "Hypnotic 32-hairpin zigzags spiraling down misty East Sikkim mountain ridges.",
+        "spot": "Thambi Viewpoint at sunrise for full Kanchenjunga sweep",
+    },
+    "Lachung & Yumthang Valley": {
+        "hook": "Flowering rhododendron valley crossed by milky snow-melt rivers in North Sikkim.",
+        "spot": "Zero Point snowfield bend & Lachung wooden bridge",
+    },
+    "Pelling & Skywalk": {
+        "hook": "Glass skywalk suspended above dramatic West Sikkim gorges facing Kanchenjunga.",
+        "spot": "Chenrezig glass walkway right after sunrise",
+    },
+    "Tawang Monastery & Sela Pass": {
+        "hook": "Frozen turquoise high-pass lakes leading to India's largest hilltop Buddhist monastery.",
+        "spot": "Sela Lake arch gate & Tawang outer courtyard ridge",
+    },
+    "Mechuka Valley": {
+        "hook": "Prayer-flagged wooden valley straight out of a storybook along the Siyom River.",
+        "spot": "Hanuman Camp ridge overlooking sweeping emerald flats",
+    },
+    "Dong Valley (India's First Sunrise)": {
+        "hook": "First golden rays in India striking remote pine valleys beside the Lohit River.",
+        "spot": "Dong trek summit deck before 4:30 AM dawn",
+    },
+    "Laitlum Canyons": {
+        "hook": "Floating cloud seas pouring over vertical East Khasi cliff walls at golden hour.",
+        "spot": "Rasong ridge grass trail during low-cloud dusk",
+    },
+    "Wei Sawdong Three-Tier Waterfall": {
+        "hook": "Surreal triple-stepped cyan plunge pools tucked deep inside mossy Sohra cliffs.",
+        "spot": "Middle bamboo viewpoint facing all three cascades",
+    },
+    "Shillong Cherry Blossom Festival": {
+        "hook": "Bubblegum-pink autumn blossoms framing glowing lakeside concerts in the hills.",
+        "spot": "Ward's Lake pink canopy walk & Umiam twilight view",
+    },
+    "Palolem & Agonda Beaches": {
+        "hook": "Pastel wooden beach huts lining calm crescent bays built for golden kayak sunsets.",
+        "spot": "Palolem southern rock headland & Butterfly Beach boat",
+    },
+    "Anjuna & Vagator Cliffs": {
+        "hook": "Dramatic red coastal cliffs, sundowner decks, and boho flea-market energy.",
+        "spot": "Chapora headland curve & Ozran cliff edge at dusk",
+    },
+    "Dudhsagar Waterfalls": {
+        "hook": "Thundering four-tier white cascade plunging beside the famous railway stone viaduct.",
+        "spot": "Lower jungle pool & rail-bridge viewpoint",
+    },
+    "Fort Kochi & Mattancherry": {
+        "hook": "Mustard colonial art cafes, street murals, and cantilevered Chinese fishing nets.",
+        "spot": "Jew Town lane & Princess Street sunset fishing nets",
+    },
+    "Athirappilly Waterfalls": {
+        "hook": "Kerala's roaring 80-ft rainforest waterfall framed by misty palm silhouettes.",
+        "spot": "Lower river gorge trail looking upward at spray",
+    },
+    "Vagamon Pine Meadows": {
+        "hook": "Velvet green rolling hill domes and foggy red-earth pine alleys straight out of dreams.",
+        "spot": "Pine Valley boardwalk & Kurisumala grass ridge",
+    },
+    "Bekal Fort & Kasaragod Coast": {
+        "hook": "Keyhole laterite sea ramparts curving straight into roaring turquoise Arabian surf.",
+        "spot": "Circular sea-bastion wall looking south at sunset",
+    },
+    "Gokarna Beaches": {
+        "hook": "Om-shaped rocky cove trails connecting laid-back palm beaches and cliff cafes.",
+        "spot": "Om Beach dolphin viewpoint & Kudle ridge trail",
+    },
+    "Coorg (Kodagu)": {
+        "hook": "Mist-wrapped spice estates, red-roofed coffee bungalows, and rain-slicked ridges.",
+        "spot": "Mandalpatti jeep crest & Raja's Seat valley sunset",
+    },
+    "Mysuru Palace": {
+        "hook": "Nearly 100,000 golden bulbs illuminating Indo-Saracenic domes every Sunday dusk.",
+        "spot": "Jayarama Gate lawn reflection right at 7:00 PM switch-on",
+    },
+    "Chikmagalur & Mullayanagiri": {
+        "hook": "Cloud-swept ridge stairways atop Karnataka's tallest peak above misty coffee hills.",
+        "spot": "Mullayanagiri stone crest & Baba Budangiri bends",
+    },
+    "Ooty (Udhagamandalam) & Coonoor": {
+        "hook": "Heritage blue toy train gliding past misty emerald tea slopes and stone viaducts.",
+        "spot": "Ketti Valley bend & Dolphin's Nose tea-ridge outlook",
+    },
+    "Kodaikanal": {
+        "hook": "Eucalyptus mists, pine-forest ravines, and dramatic cliff silhouettes over cloud valleys.",
+        "spot": "Pillar Rocks mist clearing & Coaker's Walk dawn",
+    },
+    "Rameswaram & Dhanushkodi": {
+        "hook": "Endless narrow road surrounded on both sides by turquoise sea meeting ghostly ruins.",
+        "spot": "Arichal Munai tip & Pamban sea-bridge rail span",
+    },
+    "Mahabalipuram Shore Temple & Monuments": {
+        "hook": "Wave-washed 8th-century granite spires glowing tangerine under Bay of Bengal dawns.",
+        "spot": "Krishna's Butterball & Shore Temple beach curve",
+    },
+    "Agatti Island Lagoon": {
+        "hook": "Neon-cyan runway strip jutting out over crystal coral sandbars in the Arabian Sea.",
+        "spot": "South lagoon jetty at bright midday sun",
+    },
+    "Bangaram Atoll": {
+        "hook": "Uninhabited turquoise sandbar paradise glowing with nocturnal bioluminescent tides.",
+        "spot": "Low-tide sandbar spit stretching toward Thinnakara",
+    },
+    "Neil Island (Shaheed Dweep) Reefs": {
+        "hook": "Natural coral rock arch frames and calm glass lagoons made for low-tide portraits.",
+        "spot": "Howrah Bridge coral arch & Laxmanpur sunset cove",
+    },
+    "Diglipur & Ross and Smith Islands": {
+        "hook": "Twin emerald islands linked by a pristine white sandbar vanishing at high tide.",
+        "spot": "Aerial sandbar spit crossing at low tide",
+    },
+    "Kumbhalgarh Fort": {
+        "hook": "World's second-longest continuous stone wall snaking dramatically across Aravalli crests.",
+        "spot": "Badal Mahal top terrace overlooking sunset bastions",
+    },
+    "Orchha Fort & Cenotaphs": {
+        "hook": "Clustered sandstone royal chhatris mirrored perfectly in the calm Betwa River.",
+        "spot": "Kanchana Ghat boulder deck facing all 14 spires",
+    },
+    "Bhedaghat Marble Rocks, Jabalpur": {
+        "hook": "Towering 100-ft white marble cliffs rising straight from the emerald Narmada gorge.",
+        "spot": "Morning boat glide & Dhuandhar mist deck",
+    },
+    "Kaas Plateau (Valley of Flowers)": {
+        "hook": "Seasonal pastel carpet of 850+ rare wildflowers exploding across Sahyadri meadows.",
+        "spot": "Kaas Lake rim boardwalk during Sep–Oct bloom",
+    },
+    "Ellora Caves": {
+        "hook": "Colossal Kailasa Temple carved top-down from a single monolithic volcanic cliff.",
+        "spot": "Upper cliff-edge lookout above Cave 16 courtyard",
+    },
+    "Gateway of India & Marine Drive, Mumbai": {
+        "hook": "Queen's Necklace sea promenade twinkling past Art Deco facades and harbor sails.",
+        "spot": "Nariman Point seawall tetrapods & Taj dome corner",
+    },
+    "Darjeeling & Tiger Hill": {
+        "hook": "Golden sunrise lighting Kanchenjunga above billowing sea-of-clouds and vintage rails.",
+        "spot": "Batasia Loop garden curve & Glenary's balcony",
+    },
+    "Victoria Memorial & Park Street, Kolkata": {
+        "hook": "White Makrana marble dome reflected in tranquil lotus pools beside iconic yellow cabs.",
+        "spot": "North gate garden pond at twilight floodlights",
+    },
+    "Rani ki Vav, Patan": {
+        "hook": "Subterranean inverted temple bursting with intricate geometric stepwell carvings.",
+        "spot": "Lower central pavilion corridor facing east",
+    },
+    "Konark Sun Temple": {
+        "hook": "Giant stone chariot wheels sculpted in golden khondalite lit by coastal dawn.",
+        "spot": "Southern carved chariot wheel bay at sunrise",
+    },
+    "Humayun's Tomb": {
+        "hook": "Flawless Persian charbagh symmetry framing Delhi's rose-sandstone Mughal dome.",
+        "spot": "Main reflecting channel archway right before sunset",
+    },
+    "Hornbill Festival, Kisama": {
+        "hook": "Vibrant Naga tribal headgear, log-drum circles, and misty highland amphitheater nights.",
+        "spot": "Main Kisama morung arena during morning folk parade",
+    },
 }
 
 # Short best-time-of-day & least-crowded-time guidance (bespoke overrides + category defaults)

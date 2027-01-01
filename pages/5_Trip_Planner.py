@@ -1,6 +1,8 @@
-"""Page 5: Trip Planner — Route optimizer, pacing warning, day-wise itinerary, cost split & CSV."""
+"""Page 5: Trip Planner — Realistic India routing, return legs, hotel base nights, seasonal alerts & cost splits."""
 
 from __future__ import annotations
+
+import html
 
 import pandas as pd
 import streamlit as st
@@ -12,6 +14,7 @@ from src.trip_planner import START_CITIES, build_itinerary
 from src.ui.charts import trip_cost_breakdown_chart
 from src.ui.maps import build_trip_route_map
 from src.ui.styles import (
+    compact_html,
     google_maps_link_html,
     inject_global_css,
     provenance_badge_html,
@@ -31,14 +34,14 @@ def _load():
 df, osm_df, cfg = _load()
 
 render_hero(
-    "Trip Planner & Cost Estimator",
-    "Pick your destinations and preferences to generate an optimized route on OpenStreetMap with official India boundaries, pacing alerts, top-rated nearby dining/stays with Google Maps links, and an editable INR cost split.",
+    "Trip Planner & Realistic Cost Estimator",
+    "Terrain-aware India routing (no impossible trains to islands or Ladakh!), road circuity & driver tolls, round-trip return legs, hotel base-night plans, seasonal & altitude alerts, distinct day-wise itineraries, and editable INR cost splits.",
 )
 
 dest_options = sorted(df[df["record_type"] == "destination"]["name"].unique().tolist())
 default_picks = [p for p in ["Amber Fort, Jaipur", "Udaipur Lake Pichola & City Palace", "Mehrangarh Fort, Jodhpur"] if p in dest_options]
 
-# Seed or merge session queue + deep links from Explore / Instagram Trending / Vibe pages
+# Seed or merge session queue + deep links from Explore / Instagram Trending / Reel Point
 if "trip_plan_picks" not in st.session_state or not st.session_state["trip_plan_picks"]:
     st.session_state["trip_plan_picks"] = list(default_picks)
 
@@ -56,11 +59,16 @@ if incoming_raw:
         st.session_state["_added_banner"] = ", ".join(added_names)
     st.query_params.pop("add", None)
 
-# Keep only valid destination options
 st.session_state["trip_plan_picks"] = [p for p in st.session_state["trip_plan_picks"] if p in dest_options]
 
 if st.session_state.get("_added_banner"):
     st.success(f"✈️ Added **{st.session_state.pop('_added_banner')}** to your Tour Plan below!")
+
+TRANSPORT_PREF_MAP = {
+    "Smart Practical (Auto)": "auto",
+    "Prefer Train & Road": "train_road",
+    "Prefer Flights": "flight",
+}
 
 with st.sidebar:
     st.header("🧳 Trip Settings")
@@ -71,14 +79,30 @@ with st.sidebar:
         key="trip_plan_picks",
         placeholder="Search & pick 1 or more places...",
     )
+    trip_type = st.radio(
+        "Trip Type",
+        options=["Round-trip (return to start)", "One-way"],
+        index=0,
+    )
+    pref_label = st.selectbox(
+        "Transport Preference",
+        options=list(TRANSPORT_PREF_MAP.keys()),
+        index=0,
+    )
     travel_month = st.selectbox("Travel Month", MONTHS, index=10)
     num_days = st.slider("Number of Days", min_value=1, max_value=30, value=6)
     num_travellers = st.number_input("Number of Travellers", min_value=1, max_value=20, value=2, step=1)
     luxury_level = st.selectbox("Luxury Level", LUXURY_LEVELS, index=1)
+    if st.button("🔄 Reset to Sample Circuit", use_container_width=True):
+        st.session_state["trip_plan_picks"] = list(default_picks)
+        st.rerun()
 
 if not picked_places:
     st.info("Select one or more destinations in the sidebar to build your optimized route, itinerary, and cost breakdown.")
     st.stop()
+
+return_to_start = trip_type.startswith("Round-trip")
+transport_pref = TRANSPORT_PREF_MAP[pref_label]
 
 selected_df = df[df["name"].isin(picked_places)].drop_duplicates(subset=["name"]).copy()
 plan = build_itinerary(
@@ -91,6 +115,8 @@ plan = build_itinerary(
     config=cfg,
     osm_df=osm_df,
     destinations_df=df,
+    return_to_start=return_to_start,
+    transport_pref=transport_pref,
 )
 
 pacing = plan["pacing"]
@@ -104,45 +130,83 @@ elif pacing["severity"] == "tight":
 else:
     st.success(f"✅ {pacing['warning_message']}")
 
+# Seasonal, pass-closure, monsoon safari & high-altitude acclimatization advisories
+if plan.get("season_warnings"):
+    with st.expander(f"🌦️ Seasonal, Weather & Altitude Advisories for {travel_month} ({len(plan['season_warnings'])})", expanded=True):
+        for w in plan["season_warnings"]:
+            st.markdown(f"- {w}")
+
 # Summary KPIs
 st.markdown(
-    f"""
-    <div class="kpi-grid">
-        <div class="kpi-card">
-            <div class="kpi-label">Total Trip Cost Range</div>
-            <div class="kpi-value">{format_inr(cb['total_min'])} – {format_inr(cb['total_max'])}</div>
-            <div class="kpi-sub">{provenance_badge_html(cb['cost_status'], 'Cost', cb['cost_source'])}</div>
+    compact_html(
+        f"""
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Trip Cost Range</div>
+                <div class="kpi-value">{format_inr(cb['total_min'])} – {format_inr(cb['total_max'])}</div>
+                <div class="kpi-sub">{provenance_badge_html(cb['cost_status'], 'Cost', cb['cost_source'])}</div>
+            </div>
+            <div class="kpi-card teal">
+                <div class="kpi-label">Per Person Range</div>
+                <div class="kpi-value">{format_inr(cb['per_person_min'])} – {format_inr(cb['per_person_max'])}</div>
+                <div class="kpi-sub">{int(num_travellers)} traveller(s) · {luxury_level}</div>
+            </div>
+            <div class="kpi-card gold">
+                <div class="kpi-label">{'Round-Trip' if return_to_start else 'One-Way'} Distance</div>
+                <div class="kpi-value">{pacing['total_distance_km']:,.0f} km</div>
+                <div class="kpi-sub">{len(plan['ordered_places'])} stops from {html.escape(start_city)}</div>
+            </div>
+            <div class="kpi-card indigo">
+                <div class="kpi-label">Recommended Min Days</div>
+                <div class="kpi-value">{pacing['min_recommended_days']} days</div>
+                <div class="kpi-sub">Planned: {int(num_days)}d · Transit ~{pacing['transit_days_needed']}d</div>
+            </div>
         </div>
-        <div class="kpi-card teal">
-            <div class="kpi-label">Per Person Range</div>
-            <div class="kpi-value">{format_inr(cb['per_person_min'])} – {format_inr(cb['per_person_max'])}</div>
-            <div class="kpi-sub">{int(num_travellers)} traveller(s) · {luxury_level}</div>
-        </div>
-        <div class="kpi-card gold">
-            <div class="kpi-label">Total Route Distance</div>
-            <div class="kpi-value">{pacing['total_distance_km']:,.0f} km</div>
-            <div class="kpi-sub">{len(plan['ordered_places'])} stops from {start_city}</div>
-        </div>
-        <div class="kpi-card indigo">
-            <div class="kpi-label">Recommended Min Days</div>
-            <div class="kpi-value">{pacing['min_recommended_days']} days</div>
-            <div class="kpi-sub">You planned {int(num_days)} days</div>
-        </div>
-    </div>
-    """,
+        """
+    ),
     unsafe_allow_html=True,
 )
 
+# Hotel base-night summary strip
+if plan.get("hotel_stay_plan"):
+    hub_chips = "".join(
+        f'<span class="hub-chip">🏨 {html.escape(h["hub_name"])}: <strong>{h["nights"]} night{"s" if h["nights"] != 1 else ""}</strong></span>'
+        for h in plan["hotel_stay_plan"]
+    )
+    st.markdown(
+        compact_html(f'<div style="margin:0.15rem 0 0.75rem 0;">{hub_chips}</div>'),
+        unsafe_allow_html=True,
+    )
+
 # Route map + cost breakdown chart
-r_col, c_col = st.columns([1.2, 1.0])
+r_col, c_col = st.columns([1.25, 1.0])
 with r_col:
-    st.subheader("Optimized Route Map")
-    route_map = build_trip_route_map(plan["start_coords"], start_city, plan["ordered_places"], plan["legs"])
+    st.subheader("Realistic Route Map")
+    route_map = build_trip_route_map(
+        plan["start_coords"],
+        start_city,
+        plan["ordered_places"],
+        plan["outbound_legs"],
+        return_to_start=return_to_start and plan.get("return_leg") is not None,
+    )
     st_folium(route_map, height=420, width=None, use_container_width=True, returned_objects=[])
     legs_df = pd.DataFrame(plan["legs"])
     if not legs_df.empty:
+        legs_show = legs_df[["from_name", "to_name", "distance_km", "recommended_mode", "est_hours", "cost_min", "cost_max"]].copy()
+        legs_show["cost_min"] = legs_show["cost_min"].apply(format_inr)
+        legs_show["cost_max"] = legs_show["cost_max"].apply(format_inr)
         st.dataframe(
-            legs_df[["from_name", "to_name", "distance_km", "recommended_mode", "est_hours", "cost_min", "cost_max"]],
+            legs_show.rename(
+                columns={
+                    "from_name": "From",
+                    "to_name": "To",
+                    "distance_km": "Est. Distance (km)",
+                    "recommended_mode": "Practical Mode",
+                    "est_hours": "Est. Hours",
+                    "cost_min": "Low (₹)",
+                    "cost_max": "High (₹)",
+                }
+            ),
             use_container_width=True,
             hide_index=True,
         )
@@ -151,14 +215,14 @@ with c_col:
     st.subheader("Cost Breakdown (5 Buckets)")
     st.plotly_chart(trip_cost_breakdown_chart(cb), use_container_width=True)
     cost_tbl = pd.DataFrame([
-        {"Bucket": "Transport (Intercity)", "Low (₹)": format_inr(cb["transport"]["min"]), "High (₹)": format_inr(cb["transport"]["max"]), "Status": cb["cost_status"].title()},
+        {"Bucket": f"Transport ({'Round-trip' if return_to_start else 'One-way'})", "Low (₹)": format_inr(cb["transport"]["min"]), "High (₹)": format_inr(cb["transport"]["max"]), "Status": cb["cost_status"].title()},
         {"Bucket": f"Stay ({cb['nights_assumed']} nights, {cb['rooms_assumed']} room)", "Low (₹)": format_inr(cb["stay"]["min"]), "High (₹)": format_inr(cb["stay"]["max"]), "Status": cb["cost_status"].title()},
         {"Bucket": "Food & Dining", "Low (₹)": format_inr(cb["food"]["min"]), "High (₹)": format_inr(cb["food"]["max"]), "Status": cb["cost_status"].title()},
         {"Bucket": f"Local Travel ({cb['vehicles_assumed']} vehicle)", "Low (₹)": format_inr(cb["local_travel"]["min"]), "High (₹)": format_inr(cb["local_travel"]["max"]), "Status": cb["cost_status"].title()},
         {"Bucket": "Activities & ASI Tickets", "Low (₹)": format_inr(cb["activities"]["min"]), "High (₹)": format_inr(cb["activities"]["max"]), "Status": cb["cost_status"].title()},
     ])
     st.dataframe(cost_tbl, use_container_width=True, hide_index=True)
-    st.caption("Edit assumptions anytime in `config/cost_assumptions.yaml`. Official ASI entry fees (₹40 Indian) are layered in for ticketed monuments.")
+    st.caption("Includes real road circuity (1.24× plains / 1.52× hills), driver & toll allowances, airport transfers & ferry legs where required. Edit anytime in `config/cost_assumptions.yaml`.")
 
 st.divider()
 
@@ -187,7 +251,6 @@ for dp in plan["day_plan"]:
         st.markdown(f"**🌆 Evening:** {dp['evening']}")
         st.markdown(f"**👥 Crowds:** {dp['crowd_advisory']}")
 
-        # Clickable Google Maps links for the stop and its top-rated nearby picks
         links_html = [google_maps_link_html(dp["stop_name"], dp["state"], label=f"Open {dp['stop_name'][:24]} in Maps ↗")]
         for nv in dp.get("nearby_venues", []):
             links_html.append(
@@ -198,9 +261,11 @@ for dp in plan["day_plan"]:
                 )
             )
         st.markdown(
-            f"<div style='margin:0.4rem 0 0.25rem 0;display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;'>"
-            f"<span style='font-size:0.86rem;font-weight:600;color:#334155;'>📍 Google Maps &amp; Top-Rated Nearby:</span> "
-            f"{' '.join(links_html)}</div>",
+            compact_html(
+                f"<div style='margin:0.4rem 0 0.25rem 0;display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;'>"
+                f"<span style='font-size:0.86rem;font-weight:600;color:#334155;'>📍 Google Maps &amp; Top-Rated Nearby:</span> "
+                f"{' '.join(links_html)}</div>"
+            ),
             unsafe_allow_html=True,
         )
         st.caption(f"Provenance: {dp['provenance_note']}")

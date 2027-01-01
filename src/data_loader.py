@@ -185,6 +185,10 @@ def load_osm_pois() -> pd.DataFrame:
 def load_movie_locations() -> pd.DataFrame:
     df = _load_csv("movie_locations.csv")
     df["release_year"] = pd.to_numeric(df["release_year"], errors="coerce").fillna(0).astype(int)
+    if "iconic_rank_score" in df.columns:
+        df["iconic_rank_score"] = pd.to_numeric(df["iconic_rank_score"], errors="coerce").fillna(50).astype(int)
+    else:
+        df["iconic_rank_score"] = 50
     df["latitude"] = pd.to_numeric(df["latitude"], errors="coerce")
     df["longitude"] = pd.to_numeric(df["longitude"], errors="coerce")
     df["is_trending"] = df["is_trending"].apply(
@@ -193,6 +197,7 @@ def load_movie_locations() -> pd.DataFrame:
     str_cols = (
         "id",
         "movie_name",
+        "also_featured_in",
         "industry",
         "industry_group",
         "location_name",

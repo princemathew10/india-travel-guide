@@ -204,7 +204,7 @@ def test_no_closed_or_junk_venues_present() -> None:
 def test_instagram_trending_and_timing_notes_populated() -> None:
     df = load_destinations()
     assert "is_insta_trending" in df.columns
-    assert int(df["is_insta_trending"].sum()) >= 20
+    assert int(df["is_insta_trending"].sum()) >= 70
     assert (df["best_time_of_day"].astype(str).str.strip().str.len() >= 5).all()
     assert (df["least_crowded_time"].astype(str).str.strip().str.len() >= 5).all()
     trending = df[df["is_insta_trending"]]

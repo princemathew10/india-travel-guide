@@ -906,13 +906,53 @@ def inject_global_css() -> None:
             font-weight: 700;
             letter-spacing: 0.04em;
         }
+        .reel-hero-photo {
+            width: 100%;
+            height: 235px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 0.72rem;
+            background: linear-gradient(135deg, #1E1B4B 0%, #5B21B6 55%, #EC4899 100%);
+            border: 1px solid rgba(124, 58, 237, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .reel-hero-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+        }
+        .reel-hero-scrim {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 1.5rem 0.82rem 0.62rem 0.82rem;
+            background: linear-gradient(180deg, rgba(17,24,39,0) 0%, rgba(17,24,39,0.78) 100%);
+            color: #FFFFFF;
+        }
+        .reel-hero-scrim-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.06rem;
+            font-weight: 700;
+            line-height: 1.18;
+        }
+        .reel-hero-scrim-sub {
+            font-size: 0.73rem;
+            color: rgba(255,255,255,0.92);
+            margin-top: 0.12rem;
+        }
         .reel-card {
-            background: rgba(255, 255, 255, 0.93);
+            background: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(12px);
             border: 1px solid rgba(124, 58, 237, 0.14);
             border-top: 5px solid #7C3AED;
             border-radius: 18px;
-            padding: 0.92rem 1.02rem;
+            overflow: hidden;
             margin-bottom: 0.45rem;
             box-shadow: 0 8px 22px rgba(79, 70, 229, 0.07);
             transition: transform 0.18s ease, box-shadow 0.18s ease;
@@ -921,33 +961,68 @@ def inject_global_css() -> None:
             transform: translateY(-2px);
             box-shadow: 0 14px 28px rgba(124, 58, 237, 0.14);
         }
-        .reel-card-top {
-            display: flex;
-            gap: 0.72rem;
-            align-items: flex-start;
-            justify-content: space-between;
-            margin-bottom: 0.42rem;
-        }
-        .reel-card-thumb-wrap {
-            width: 68px;
-            height: 92px;
-            border-radius: 10px;
+        .reel-card-banner {
+            width: 100%;
+            height: 162px;
+            position: relative;
             overflow: hidden;
-            flex-shrink: 0;
-            background: linear-gradient(145deg, #1E1B4B 0%, #6D28D9 65%, #EC4899 100%);
-            border: 1px solid rgba(124, 58, 237, 0.18);
+            background: linear-gradient(135deg, #1E1B4B 0%, #6D28D9 60%, #EC4899 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #FFFFFF;
-            font-size: 1.25rem;
         }
-        .reel-card-thumb-wrap img {
+        .reel-card-banner img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: center top;
+            object-position: center;
             display: block;
+        }
+        .banner-overlay-top {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .banner-pill-dark {
+            background: rgba(17, 24, 39, 0.72);
+            backdrop-filter: blur(6px);
+            color: #FFFFFF;
+            padding: 0.14rem 0.52rem;
+            border-radius: 999px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+        .reel-card-body {
+            padding: 0.78rem 0.96rem 0.88rem 0.96rem;
+        }
+        .also-chip {
+            font-size: 0.69rem;
+            color: #475569;
+            background: #F1F5F9;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 0.18rem 0.48rem;
+            margin: 0.22rem 0 0.28rem 0;
+            line-height: 1.32;
+        }
+        .hub-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.26rem;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(124, 58, 237, 0.18);
+            border-radius: 999px;
+            padding: 0.20rem 0.66rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #1E1B4B;
+            margin: 0 0.38rem 0.35rem 0;
         }
         .ind-pill {
             display: inline-block;
